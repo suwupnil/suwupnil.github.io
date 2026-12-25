@@ -370,7 +370,16 @@
   filter: drop-shadow(0 0 18px rgba(235, 147, 186, 0.22));
 }
 
-.hero-name-halftone .hero-uwu-seg,
+.hero-name-halftone .hero-uwu-seg {
+  color: inherit;
+  background-image: inherit;
+  background-size: inherit;
+  background-position: inherit;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 .hero-name-halftone .hero-handle-pnil {
   color: inherit;
 }
