@@ -144,6 +144,11 @@ canvas {
   padding-block: var(--section-space);
   background: var(--band-projects);
   border-top: 1px solid var(--hairline);
+  scroll-margin-top: 68px;
+}
+
+.flagship {
+  scroll-margin-top: 76px;
 }
 
 .content-band--void {

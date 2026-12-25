@@ -460,6 +460,16 @@
   color: #faf7f2;
 }
 
+.hero-theme--smudge .hero-backend-chip {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.hero-theme--smudge .hero-backend-chip:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: #ff7950;
+}
+
 .hero-theme--smudge .hero-contact-prefix,
 .hero-theme--smudge .hero-contact-mailto {
   color: #c8c4cc;
@@ -637,11 +647,13 @@
 .hero-requiem-corners {
   display: flex;
   justify-content: space-between;
+  gap: 1.5rem;
   font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(235, 232, 224, 0.76);
+  color: rgba(235, 232, 224, 0.86);
+  text-shadow: 0 2px 10px rgba(8, 12, 16, 0.85);
 }
 
 .hero-requiem-center {
@@ -656,16 +668,19 @@
   color: #ebe8e0;
   font-family: var(--font-serif);
   font-style: italic;
+  text-shadow: 0 2px 14px rgba(8, 14, 18, 0.9);
 }
 
 .hero-requiem-name .hero-name-solid {
   font-family: var(--font-display);
   font-weight: 700;
-  color: #f0ede6;
+  color: #f4f1ea;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   font-size: clamp(2.4rem, 9.6vw, 8.4rem);
-  text-shadow: 0 8px 34px rgba(10, 22, 28, 0.75);
+  text-shadow:
+    0 2px 10px rgba(8, 16, 22, 0.88),
+    0 10px 36px rgba(8, 18, 24, 0.85);
 }
 
 .hero-requiem-handle {
@@ -719,6 +734,7 @@
 
 .hero-eclipse-name .hero-morph-label {
   color: #e9cc8c;
+  text-shadow: 0 2px 14px rgba(18, 4, 5, 0.95), 0 0 20px rgba(18, 4, 5, 0.9);
 }
 
 .hero-eclipse-name .hero-name-solid {
@@ -948,7 +964,8 @@
 }
 
 .hero-flare-name .hero-morph-label {
-  color: #ffbd69;
+  color: #ffcf82;
+  text-shadow: 0 2px 10px rgba(9, 8, 11, 0.95), 0 0 18px rgba(9, 8, 11, 0.85);
 }
 
 .hero-flare-name .hero-name-solid {
@@ -957,9 +974,10 @@
   letter-spacing: -0.03em;
   font-size: clamp(2.9rem, 11vw, 9rem);
   text-shadow:
-    0 -14px 36px rgba(255, 110, 42, 0.8),
-    0 8px 26px rgba(130, 108, 255, 0.72),
-    0 0 12px rgba(255, 255, 255, 0.8);
+    0 2px 6px rgba(9, 8, 11, 0.85),
+    0 0 14px rgba(9, 8, 11, 0.52),
+    0 -14px 36px rgba(255, 110, 42, 0.78),
+    0 8px 26px rgba(130, 108, 255, 0.72);
 }
 
 .hero-flare-whisper {
@@ -1033,8 +1051,25 @@
   .hero-smudge-kicker,
   .hero-smudge-meta,
   .hero-surge-meta {
-    font-size: 0.6rem;
-    gap: 0.5rem;
+    font-size: 0.58rem;
+    gap: 0.65rem;
+  }
+
+  .hero-requiem-corners {
+    padding-inline: 0.25rem;
+    line-height: 1.35;
+    max-width: 100%;
+    text-align: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .hero-smudge-meta {
+    font-size: 0.54rem;
+    letter-spacing: 0.06em;
+    flex-wrap: wrap;
+    row-gap: 0.2rem;
   }
 
   .hero-contact {

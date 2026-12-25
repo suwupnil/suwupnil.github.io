@@ -186,7 +186,7 @@ export function HeroSection({
       <span
         className="hero-handle-pnil"
         data-morph-target="handle-pnil"
-        style={{ opacity: targetOpacity }}
+        style={{ opacity: targetOpacity, visibility: landed ? 'visible' : 'hidden' }}
       >
         pnil
       </span>

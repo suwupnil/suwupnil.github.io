@@ -20,6 +20,8 @@ interface FlightSpec {
   endFontSize: number;
   endFontFamily: string;
   endFontWeight: string;
+  endFontStyle: string;
+  endTextTransform: string;
   endLetterSpacing: string;
   endColor: string;
   startColor: string;
@@ -28,6 +30,16 @@ interface FlightSpec {
   delay: number;
   duration: number;
   strokeColor: string;
+}
+
+function isTransparentColor(color: string): boolean {
+  const normalized = color.replace(/\s+/g, '').toLowerCase();
+  return (
+    !normalized ||
+    normalized === 'transparent' ||
+    normalized === 'rgba(0,0,0,0)' ||
+    normalized === 'hsla(0,0%,0%,0)'
+  );
 }
 
 const LOAD_DURATION_MS = 2150;
@@ -110,8 +122,9 @@ export function PreloaderMorph({
       const r = target.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) return;
       // Ignore off-screen mobile elements outside reasonable viewport bounds
-      if (r.bottom < -40 || r.top > window.innerHeight + 140) return;
+      if (r.bottom < -60 || r.top > window.innerHeight + 220) return;
       const cs = getComputedStyle(target);
+      const resolvedEndColor = isTransparentColor(cs.color) ? startColor : cs.color;
       specs.push({
         id,
         text,
@@ -123,8 +136,10 @@ export function PreloaderMorph({
         endFontSize: parseFloat(cs.fontSize) || startFs * 0.6,
         endFontFamily: cs.fontFamily,
         endFontWeight: cs.fontWeight,
+        endFontStyle: cs.fontStyle,
+        endTextTransform: cs.textTransform,
         endLetterSpacing: cs.letterSpacing,
-        endColor: cs.color,
+        endColor: resolvedEndColor,
         startColor,
         curveX,
         curveY,
@@ -193,9 +208,21 @@ export function PreloaderMorph({
     const loadMs = prefersReduced ? REDUCED_HOLD_MS : LOAD_DURATION_MS;
     const splitMs = prefersReduced ? REDUCED_FADE_MS : MORPH_DURATION_MS;
 
+    let disposed = false;
     let rafId = 0;
     let phaseSwitched = false;
     const startTime = performance.now();
+
+    const remeasureIfActive = () => {
+      if (!disposed && phaseSwitched && !prefersReduced) {
+        setFlights(measureFlights());
+      }
+    };
+
+    if (typeof document !== 'undefined' && 'fonts' in document) {
+      document.fonts.ready.then(remeasureIfActive).catch(() => {});
+    }
+    window.addEventListener('resize', remeasureIfActive, { passive: true });
 
     const tick = (now: number) => {
       const elapsed = now - startTime;
@@ -240,7 +267,11 @@ export function PreloaderMorph({
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', remeasureIfActive);
+    };
   }, [runKey]);
 
   const pct = Math.min(100, Math.round(charge * 100));
@@ -431,13 +462,16 @@ export function PreloaderMorph({
             const fs = f.startFontSize + (f.endFontSize - f.startFontSize) * e;
             // Subtle crisp glow halo mid-flight, fading to zero at docking
             const glowAlpha = Math.sin(e * Math.PI) * 0.65;
-            // Crossfade smoothly into exact underlying hero DOM text during final 8%
-            const cloneOpacity =
+            // Clean quick fade-in for staggered clones so they peel off pnil.me instead of piling up
+            const entryFade = f.id === 'name' ? 1 : Math.min(1, Math.max(0, (localRaw + 0.04) / 0.14));
+            // Crossfade smoothly into exact underlying hero DOM text during final 10%
+            const exitFade =
               localRaw >= 1
                 ? 0
                 : localRaw > 0.9
                 ? 1 - (localRaw - 0.9) / 0.1
                 : 1;
+            const cloneOpacity = entryFade * exitFade;
 
             return (
               <span
@@ -449,6 +483,8 @@ export function PreloaderMorph({
                   fontSize: `${fs}px`,
                   fontFamily: f.endFontFamily,
                   fontWeight: f.endFontWeight,
+                  fontStyle: f.endFontStyle,
+                  textTransform: f.endTextTransform as React.CSSProperties['textTransform'],
                   letterSpacing: f.endLetterSpacing,
                   color: e < 0.3 ? f.startColor : f.endColor,
                   opacity: cloneOpacity,

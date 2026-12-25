@@ -318,6 +318,22 @@
   color: var(--ink-solar);
 }
 
+/* Light-mode contrast polish for archival paper surfaces (Ink Smudge) */
+html[data-theme-mode='light'] .resolve-tc,
+html[data-theme-mode='light'] .resolve-clip--v1,
+html[data-theme-mode='light'] .creator-stat-value--text,
+html[data-theme-mode='light'] .creator-bridge-link {
+  color: var(--solar-deep);
+}
+
+html[data-theme-mode='light'] .resolve-clip--v2 {
+  color: var(--orchid);
+}
+
+html[data-theme-mode='light'] .creator-bridge-link:hover {
+  color: var(--ink-solar);
+}
+
 /* Responsive */
 @media (max-width: 900px) {
   .creator-stats {

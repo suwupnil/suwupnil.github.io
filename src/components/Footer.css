@@ -47,6 +47,10 @@
   color: var(--ink-light);
 }
 
+html[data-theme-mode='light'] .site-footer__email {
+  color: var(--solar-deep);
+}
+
 .site-footer__center {
   display: flex;
   flex-direction: column;

@@ -109,9 +109,16 @@
 .socials-handle-trigger:hover .socials-heading-uwu,
 .socials-handle-trigger:focus-visible .socials-heading-uwu,
 .socials-handle-trigger--pop .socials-heading-uwu {
-  color: #ffc2dd;
+  color: color-mix(in srgb, var(--orchid-soft) 72%, var(--ink-light));
   transform: scaleX(1.08) scaleY(0.92) translateY(-3px);
-  text-shadow: 0 0 26px rgba(235, 147, 186, 0.55);
+  text-shadow: 0 0 26px color-mix(in srgb, var(--orchid-soft) 55%, transparent);
+}
+
+html[data-theme-mode='light'] .socials-handle-trigger:hover .socials-heading-uwu,
+html[data-theme-mode='light'] .socials-handle-trigger:focus-visible .socials-heading-uwu,
+html[data-theme-mode='light'] .socials-handle-trigger--pop .socials-heading-uwu {
+  color: var(--orchid);
+  text-shadow: 0 6px 18px color-mix(in srgb, var(--orchid) 24%, transparent);
 }
 
 .socials-heading-ears {

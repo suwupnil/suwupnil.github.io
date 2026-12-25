@@ -386,7 +386,7 @@ function RequiemArtwork() {
             <path d="M150 650 L240 490 L370 530 L480 410 L620 470 L780 390 L940 460 L1050 650 Z" fill="#1e2d31" />
             <path d="M150 650 L290 545 L510 560 L670 480 L890 515 L1050 650 Z" fill="#3a4c47" fillOpacity="0.82" />
             {/* Stylized classical arch ruin inside center panel */}
-            <rect x="640" y="210" width="90" height="190" fill="#d9d6cc" fillOpacity="0.7" />
+            <rect x="640" y="210" width="90" height="190" fill="#8f9c9f" fillOpacity="0.46" />
             <rect x="668" y="255" width="32" height="44" fill="#1e3c48" />
             {/* Trees canopy */}
             <circle cx="515" cy="245" r="88" fill="#1d2f2b" fillOpacity="0.86" />
@@ -396,7 +396,7 @@ function RequiemArtwork() {
           </g>
 
           {/* Wireframe globe crowned in center arch */}
-          <g transform="translate(600, 128)" stroke="#ebe8e0" strokeOpacity="0.82" strokeWidth="1.6" fill="none">
+          <g transform="translate(600, 148)" stroke="#ebe8e0" strokeOpacity="0.8" strokeWidth="1.5" fill="none">
             <ellipse cx="0" cy="0" rx="92" ry="30" />
             <ellipse cx="0" cy="0" rx="58" ry="30" />
             <ellipse cx="0" cy="0" rx="22" ry="30" />
@@ -484,13 +484,13 @@ function EclipseArtwork() {
           <circle cx="600" cy="545" r="36" strokeWidth="1.2" />
           {/* Secondary crimson planet inside lower left */}
           <circle cx="435" cy="485" r="46" fill="#7c1814" stroke="#e9cc8c" strokeWidth="1.2" />
-          {/* Alignment beads */}
-          {[320, 405, 545, 650, 725].map((y, idx) => (
+          {/* Alignment beads (skipping the center headline band so `me:` stays crisp) */}
+          {[320, 545, 650, 725].map((y, idx) => (
             <circle
               key={y}
               cx="600"
               cy={y}
-              r={idx === 2 ? 9 : idx === 3 ? 18 : 6}
+              r={idx === 1 ? 9 : idx === 2 ? 18 : 6}
               fill={idx % 2 === 0 ? '#e9cc8c' : '#2a0909'}
               stroke="#e9cc8c"
               strokeWidth="1.3"
@@ -722,13 +722,19 @@ function VortexCanvas() {
     ctx.shadowBlur = 26;
     ctx.beginPath();
     ctx.arc(0, 0, gs * 0.72, 0, Math.PI * 2);
-    // Pointy ears/horns
+    ctx.fill();
+    // Draw each horn as its own path so winding order never cuts a notch out
+    ctx.beginPath();
     ctx.moveTo(-gs * 0.58, -gs * 0.25);
     ctx.lineTo(-gs * 0.78, -gs * 1.05);
     ctx.lineTo(-gs * 0.14, -gs * 0.62);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
     ctx.moveTo(gs * 0.58, -gs * 0.25);
     ctx.lineTo(gs * 0.78, -gs * 1.05);
     ctx.lineTo(gs * 0.14, -gs * 0.62);
+    ctx.closePath();
     ctx.fill();
 
     // Glowing crimson slanted eyes
@@ -801,10 +807,10 @@ function FlareCanvas() {
       const colW = 14 + (i % 4) * 12;
 
       const grad = ctx.createLinearGradient(sx, baseY + 18, sx + sway, baseY - plumeH);
-      grad.addColorStop(0, 'rgba(130, 108, 255, 0.72)');
-      grad.addColorStop(0.14, 'rgba(255, 255, 255, 0.95)');
-      grad.addColorStop(0.32, 'rgba(255, 198, 110, 0.82)');
-      grad.addColorStop(0.58, 'rgba(240, 62, 28, 0.68)');
+      grad.addColorStop(0, 'rgba(122, 92, 245, 0.58)');
+      grad.addColorStop(0.14, 'rgba(255, 226, 200, 0.62)');
+      grad.addColorStop(0.32, 'rgba(255, 168, 82, 0.66)');
+      grad.addColorStop(0.58, 'rgba(240, 62, 28, 0.64)');
       grad.addColorStop(0.84, 'rgba(164, 24, 52, 0.34)');
       grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
 
@@ -818,10 +824,10 @@ function FlareCanvas() {
     }
     ctx.restore();
 
-    // Soft bright white-violet aura directly beneath letter baseline
+    // Soft warm-violet aura directly beneath letter baseline (kept subdued so white SWAPNIL stays razor-sharp)
     const aura = ctx.createRadialGradient(w * 0.5, baseY - 12, 16, w * 0.5, baseY - 12, Math.min(w * 0.44, 460));
-    aura.addColorStop(0, 'rgba(255, 240, 252, 0.42)');
-    aura.addColorStop(0.45, 'rgba(154, 112, 255, 0.16)');
+    aura.addColorStop(0, 'rgba(255, 178, 130, 0.22)');
+    aura.addColorStop(0.45, 'rgba(132, 96, 240, 0.14)');
     aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = aura;
     ctx.fillRect(0, 0, w, h);
