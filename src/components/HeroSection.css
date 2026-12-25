@@ -384,6 +384,13 @@
   color: inherit;
 }
 
+.hero-name-halftone:hover .hero-uwu-seg {
+  color: var(--orchid-soft);
+  -webkit-text-fill-color: var(--orchid-soft);
+  background-image: none;
+  filter: drop-shadow(0 2px 8px rgba(235, 147, 186, 0.62));
+}
+
 /* ── Mobile responsive safeguards ── */
 @media (max-width: 768px) {
   .hero-poster {
