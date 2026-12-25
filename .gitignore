@@ -1,17 +1,8 @@
-# dependencies
-node_modules/
-
-# build
-dist/
-
-# env
-.env
-.env.local
-
-# IDE
-.vscode/
-.idea/
-
-# OS
+node_modules
+dist
+dist-ssr
+*.local
 .DS_Store
-Thumbs.db
+.env
+.env.*
+.impeccable

@@ -1,0 +1,737 @@
+/* Blood Rewrites — asymmetric architectural split duo */
+
+.blood-band {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 3, 7, 0.9) 0%,
+    rgba(10, 4, 9, 0.96) 50%,
+    rgba(6, 3, 7, 0.95) 100%
+  );
+}
+
+.blood-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: end;
+  padding-bottom: clamp(2.25rem, 4.5vw, 3.5rem);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.band-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(0.75rem, 1.8vw, 1.4rem);
+  flex-wrap: wrap;
+}
+
+.band-index {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--blood-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.blood-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.blood-intro-copy {
+  color: var(--ink-muted);
+  font-size: clamp(0.95rem, 1.15vw, 1.04rem);
+  line-height: 1.62;
+  max-width: 56ch;
+}
+
+.blood-inline-link {
+  color: var(--ink-light);
+  border-bottom: 1px solid rgba(217, 65, 98, 0.55);
+  transition: color 200ms var(--ease-cinema), border-color 200ms var(--ease-cinema);
+}
+
+.blood-inline-link:hover {
+  color: var(--orchid-soft);
+  border-color: var(--blood-accent);
+}
+
+.blood-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.25rem;
+  color: var(--ink-dim);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.blood-traits span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.blood-traits span::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--blood-accent);
+  opacity: 0.8;
+}
+
+/* Split Duo Container — flat architectural hairlines, zero card shadows */
+.blood-duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.blood-pane {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  padding: clamp(2rem, 4vw, 3.25rem) clamp(0rem, 2.5vw, 2.75rem) clamp(2.25rem, 4vw, 3.25rem) 0;
+  transition: background-color 260ms var(--ease-cinema);
+}
+
+.blood-pane--right {
+  padding-left: clamp(0rem, 2.5vw, 2.75rem);
+  padding-right: 0;
+  border-left: 1px solid var(--hairline);
+}
+
+.blood-pane:hover {
+  background-color: rgba(217, 65, 98, 0.025);
+}
+
+/* Pane Top Line */
+.blood-pane-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.blood-pane-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.blood-pane-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.75rem, 3vw, 2.55rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink-light);
+  transition: color 220ms var(--ease-cinema);
+}
+
+.blood-pane-name:hover {
+  color: var(--blood-accent);
+}
+
+.blood-pane-name svg {
+  align-self: center;
+  color: var(--ink-dim);
+  transition: transform 220ms var(--ease-expo), color 220ms var(--ease-cinema);
+}
+
+.blood-pane-name:hover svg {
+  transform: translate(3px, -3px);
+  color: var(--blood-accent);
+}
+
+.blood-pane-tagline {
+  color: var(--ink-muted);
+  font-size: 0.96rem;
+  line-height: 1.45;
+  min-height: 1.55em;
+}
+
+.blood-pane-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-shrink: 0;
+  padding-top: 0.35rem;
+  color: var(--ink-dim);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.blood-star {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  color: var(--ink-muted);
+}
+
+/* Interactive Blood-Tank Treemap Preview for `bld` */
+.treemap-frame {
+  position: relative;
+  background: #090306;
+  border-top: 1px solid rgba(217, 65, 98, 0.42);
+  border-bottom: 1px solid var(--hairline);
+  padding: 0.7rem;
+}
+
+.treemap-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr 0.72fr;
+  grid-template-rows: 92px 62px 46px;
+  gap: 4px;
+  min-height: 208px;
+}
+
+.tm-cell {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  background: #230913;
+  border: 1px solid rgba(244, 236, 228, 0.07);
+  transition: transform 240ms var(--ease-expo), border-color 200ms ease, filter 200ms ease;
+}
+
+.tm-cell::before {
+  content: '';
+  position: absolute;
+  inset: -25%;
+  opacity: 0.62;
+  background:
+    radial-gradient(ellipse at 25% 30%, var(--tm-a, #d94162) 0%, transparent 62%),
+    radial-gradient(ellipse at 78% 72%, var(--tm-b, #5a173e) 0%, transparent 68%);
+  animation: bloodMarble var(--tm-dur, 11s) ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes bloodMarble {
+  0% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(5%, 4%, 0) scale(1.12);
+  }
+}
+
+.tm-cell:hover,
+.tm-cell:focus-visible,
+.tm-cell[data-active='true'] {
+  border-color: rgba(244, 236, 228, 0.52);
+  filter: brightness(1.16);
+  z-index: 2;
+}
+
+.tm-cell--hero {
+  grid-column: 1;
+  grid-row: 1 / 3;
+}
+
+.tm-cell--wide {
+  grid-column: 2 / 4;
+  grid-row: 1;
+}
+
+.tm-cell--mid {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.tm-cell--tall {
+  grid-column: 3;
+  grid-row: 2 / 4;
+}
+
+.tm-cell--foot-a {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+.tm-cell--foot-b {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.tm-label,
+.tm-size {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+
+.tm-label {
+  font-size: 0.68rem;
+  color: rgba(244, 236, 228, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tm-size {
+  font-size: 0.64rem;
+  color: rgba(244, 236, 228, 0.68);
+  font-variant-numeric: tabular-nums;
+}
+
+.treemap-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.treemap-status strong {
+  color: var(--ink-light);
+  font-weight: 500;
+}
+
+/* Interactive Terminal Tree Preview for `bloodtree` */
+.tree-frame {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #070408;
+  border-top: 1px solid rgba(217, 65, 98, 0.42);
+  border-bottom: 1px solid var(--hairline);
+  padding: 0.7rem 0.9rem;
+  min-height: 249px;
+}
+
+.tree-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(244, 236, 228, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-dim);
+}
+
+.tree-cmd {
+  color: var(--ink-light);
+}
+
+.tree-cmd-flag {
+  color: var(--blood-accent);
+}
+
+.tree-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.tree-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  transition: color 180ms ease;
+}
+
+.tree-toggle:hover,
+.tree-toggle[data-active='true'] {
+  color: var(--blood-accent);
+}
+
+.tree-lines {
+  padding-top: 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  line-height: 1.56;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.tree-line {
+  display: block;
+  opacity: 0;
+  transform: translateX(-6px);
+  animation: treeLineIn 260ms var(--ease-expo) forwards;
+}
+
+@keyframes treeLineIn {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.tree-glyph {
+  color: rgba(217, 65, 98, 0.62);
+}
+
+.tree-dir {
+  color: var(--orchid-soft);
+  font-weight: 500;
+}
+
+.tree-file {
+  color: var(--ink-light);
+}
+
+.tree-dot {
+  color: var(--ink-dim);
+}
+
+.tree-note {
+  color: var(--ink-dim);
+  font-size: 0.68rem;
+}
+
+.tree-summary {
+  padding-top: 0.55rem;
+  margin-top: 0.4rem;
+  border-top: 1px solid rgba(244, 236, 228, 0.06);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* Description & metrics */
+.blood-desc {
+  color: var(--ink-muted);
+  font-size: 0.94rem;
+  line-height: 1.62;
+}
+
+.blood-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem 0.75rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.blood-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.blood-metric-val {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.blood-metric-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+/* Benchmark Comparison Bars */
+.blood-bench {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.blood-bench-note {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  letter-spacing: 0.03em;
+  color: var(--ink-dim);
+}
+
+.blood-bench-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 118px;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.blood-bench-name {
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.blood-bench-name[data-accent='true'] {
+  color: var(--ink-light);
+  font-weight: 600;
+}
+
+.blood-bench-track {
+  position: relative;
+  height: 4px;
+  background: rgba(244, 236, 228, 0.09);
+  overflow: hidden;
+}
+
+.blood-bench-fill {
+  height: 100%;
+  background: var(--ink-dim);
+  transform-origin: left center;
+}
+
+.blood-bench-fill[data-accent='true'] {
+  background: var(--blood-accent);
+}
+
+.blood-bench-val {
+  text-align: right;
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+
+.blood-bench-val[data-accent='true'] {
+  color: var(--blood-accent);
+}
+
+/* Highlights list */
+.blood-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem 1.1rem;
+  list-style: none;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+}
+
+.blood-highlights li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.blood-highlights li::before {
+  content: '—';
+  color: var(--blood-accent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+/* Action Footer */
+.blood-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding-top: 0.4rem;
+}
+
+.blood-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-light);
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--hairline-strong);
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.blood-link:hover {
+  color: var(--blood-accent);
+  border-color: var(--blood-accent);
+}
+
+.brew-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.7rem;
+  background: #12080d;
+  border: 1px solid rgba(217, 65, 98, 0.35);
+  color: var(--ink-light);
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  letter-spacing: 0.01em;
+  transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease;
+}
+
+.brew-chip:hover {
+  border-color: var(--blood-accent);
+  background: #1c0c13;
+}
+
+.brew-chip[data-copied='true'] {
+  border-color: var(--solar);
+  color: var(--solar-light);
+}
+
+.brew-prefix {
+  color: var(--blood-accent);
+  user-select: none;
+}
+
+/* 3rd Hairline Row: more coming soon */
+.blood-soon-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  padding-block: 1.45rem;
+  border-bottom: 1px dashed rgba(217, 65, 98, 0.32);
+}
+
+.blood-soon-index {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.blood-soon-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.02rem, 1.8vw, 1.32rem);
+  letter-spacing: -0.02em;
+  color: var(--ink-muted);
+}
+
+.blood-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--blood-accent);
+  flex-shrink: 0;
+  animation: crimsonPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes crimsonPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.blood-soon-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-dim);
+  letter-spacing: 0.04em;
+}
+
+/* Responsive */
+@media (max-width: 980px) {
+  .blood-header,
+  .blood-duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .blood-pane {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .blood-pane--right {
+    border-left: 0;
+    border-top: 1px solid var(--hairline);
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .blood-metrics-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .blood-bench-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 0.65rem;
+  }
+
+  .blood-bench-track {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+
+  .blood-bench-value {
+    white-space: nowrap;
+  }
+
+  .blood-soon-row {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+
+  .blood-soon-meta {
+    grid-column: 2;
+  }
+
+  .treemap-grid {
+    grid-template-columns: 1.3fr 1fr;
+    grid-template-rows: 80px 58px 52px 46px;
+  }
+
+  .tm-cell--hero {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+
+  .tm-cell--wide {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .tm-cell--mid {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .tm-cell--tall {
+    grid-column: 2;
+    grid-row: 3 / 5;
+  }
+
+  .tm-cell--foot-a {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .tm-cell--foot-b {
+    grid-column: 1;
+    grid-row: 4;
+  }
+}

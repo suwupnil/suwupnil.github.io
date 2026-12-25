@@ -1,0 +1,459 @@
+.hero-poster {
+  position: relative;
+  min-height: 100svh;
+  height: 100svh;
+  width: 100%;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  overflow: hidden;
+  /* Purely transparent so the live WebGPU/WebGL2 Saturn + Obsidian shader shines straight through */
+  background: transparent;
+}
+
+/* Faint horizon registration tick at exact 50% seam */
+.hero-poster::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(9, 5, 8, 0.22) 0%,
+    rgba(248, 196, 123, 0.28) 50%,
+    rgba(201, 81, 134, 0.22) 100%
+  );
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ── Upper 50%: Solar Amber & Saturn ── */
+.hero-upper {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: end;
+  padding-top: calc(64px + clamp(1rem, 3.2vh, 2.5rem));
+  padding-bottom: 0;
+  color: var(--ink-solar);
+}
+
+.hero-manifesto-wrap {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  align-self: center;
+  width: 100%;
+}
+
+.hero-manifesto {
+  font-family: var(--font-mono);
+  font-size: clamp(0.68rem, 1.05vw, 0.84rem);
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  text-align: right;
+  color: var(--ink-solar);
+  max-width: 42ch;
+}
+
+.hero-manifesto-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.hero-word-top-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: clamp(0.45rem, 1.4vw, 1.15rem);
+  width: 100%;
+  /* Kiss the exact 50% horizon seam like UPSIDE in the poster */
+  margin-bottom: -0.055em;
+  padding-inline: 0.25rem;
+}
+
+.hero-morph-label {
+  font-family: var(--font-mono);
+  font-size: clamp(0.8rem, 1.65vw, 1.35rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-solar);
+  opacity: 0.88;
+  flex-shrink: 0;
+  transform: translateY(-0.18em);
+}
+
+.hero-name-solid {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.65rem, 11.4vw, 9.6rem);
+  line-height: 0.86;
+  letter-spacing: -0.042em;
+  color: var(--ink-solar);
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* ── Lower 50%: Cosmic Obsidian & Orchid Halftone Nebula ── */
+.hero-lower {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  padding-top: 0;
+  padding-bottom: clamp(1.35rem, 3.6vh, 2.75rem);
+  color: var(--ink-light);
+}
+
+.hero-word-bottom-row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  /* Kiss directly underneath the 50% horizon seam like DOWN in the poster */
+  padding-top: 0.08em;
+}
+
+.hero-name-halftone {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.15rem, 8.8vw, 7.6rem);
+  line-height: 0.94;
+  letter-spacing: -0.036em;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  /* Punchier rose/orchid halftone dot echo over cosmic obsidian */
+  background-image:
+    radial-gradient(circle, rgba(255, 178, 214, 1) 1.65px, transparent 1.9px),
+    radial-gradient(circle, rgba(235, 122, 174, 0.96) 1.5px, transparent 1.75px);
+  background-size: 5px 5px, 5px 5px;
+  background-position: 0 0, 2.5px 2.5px;
+  mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.92) 52%,
+    rgba(0, 0, 0, 0.24) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.92) 52%,
+    rgba(0, 0, 0, 0.24) 100%
+  );
+  filter: drop-shadow(0 0 18px rgba(235, 147, 186, 0.22));
+}
+
+.hero-bottom-bar {
+  align-self: end;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+/* Morphed contact: sw@pnil.me typographic control (no ghost card!) */
+.hero-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-bottom: 1px solid rgba(242, 153, 69, 0.38);
+  padding-bottom: 0.42rem;
+  transition: border-color 220ms ease;
+}
+
+.hero-contact:hover {
+  border-bottom-color: var(--solar);
+}
+
+.hero-contact-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: clamp(0.76rem, 1.12vw, 0.92rem);
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  padding: 0.15rem 0;
+  transition: transform 200ms var(--ease-spring);
+}
+
+.hero-contact-btn:active {
+  transform: scale(0.97);
+}
+
+.hero-contact-prefix {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+.hero-contact-addr {
+  display: inline-flex;
+  align-items: baseline;
+  font-weight: 600;
+}
+
+.hero-contact-sw {
+  color: var(--solar-light);
+}
+
+.hero-contact-domain {
+  color: var(--ink-light);
+}
+
+.hero-contact-status {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.25rem;
+  color: var(--solar);
+  align-self: center;
+}
+
+.hero-contact-mailto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  color: var(--ink-muted);
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    transform 200ms var(--ease-spring);
+}
+
+.hero-contact-mailto:hover {
+  color: var(--ink-light);
+  background: rgba(244, 236, 228, 0.1);
+  transform: translate(2px, -2px);
+}
+
+/* Right telemetry & Scroll cue */
+.hero-telemetry {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 1.8vw, 1.35rem);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.hero-jadu-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.34rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 147, 186, 0.55);
+  background: rgba(90, 23, 62, 0.52);
+  color: var(--orchid-soft);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: 0 0 24px -4px rgba(235, 147, 186, 0.45);
+}
+
+.hero-jadu-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--solar-light);
+  animation: heroPulse 1.15s ease-in-out infinite;
+}
+
+.hero-backend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.34rem 0.66rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    border-color 200ms ease,
+    color 200ms ease,
+    transform 200ms var(--ease-spring);
+}
+
+.hero-backend-chip:hover {
+  border-color: var(--solar);
+  color: var(--solar-light);
+}
+
+.hero-backend-chip:active {
+  transform: scale(0.95);
+}
+
+.hero-backend-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--solar);
+  box-shadow: 0 0 8px rgba(242, 153, 69, 0.85);
+}
+
+.hero-scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  transition: color 200ms ease;
+}
+
+.hero-scroll-cue:hover {
+  color: var(--ink-light);
+}
+
+.hero-scroll-line {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  height: 22px;
+  justify-content: flex-start;
+  overflow: hidden;
+  color: var(--solar-light);
+}
+
+.hero-scroll-arrow {
+  animation: scrollFloat 2s var(--ease-cinema) infinite;
+}
+
+@keyframes scrollFloat {
+  0%, 100% {
+    transform: translateY(-2px);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(4px);
+    opacity: 1;
+  }
+}
+
+@keyframes heroPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.75);
+  }
+}
+
+/* ── Mobile (<= 768px) ── */
+@media (max-width: 768px) {
+  .hero-poster {
+    min-height: 100svh;
+    height: auto;
+    grid-template-rows: minmax(50svh, 1fr) minmax(50svh, 1fr);
+  }
+
+  .hero-upper {
+    padding-top: calc(56px + 0.6rem);
+  }
+
+  .hero-manifesto-wrap {
+    align-self: start;
+    margin-top: 0;
+  }
+
+  .hero-manifesto {
+    font-size: 0.64rem;
+    letter-spacing: 0.07em;
+    max-width: 34ch;
+  }
+
+  .hero-word-top-row {
+    gap: 0.35rem;
+    flex-wrap: nowrap;
+    margin-bottom: -0.04em;
+  }
+
+  .hero-morph-label {
+    font-size: 0.72rem;
+    transform: translateY(-0.1em);
+  }
+
+  .hero-name-solid {
+    font-size: clamp(2.3rem, 11.2vw, 4.4rem);
+  }
+
+  .hero-name-halftone {
+    font-size: clamp(1.95rem, 9.6vw, 3.6rem);
+    background-size: 4px 4px, 4px 4px;
+    background-position: 0 0, 2px 2px;
+  }
+
+  .hero-contact {
+    background: rgba(6, 3, 7, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 0.42rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid rgba(244, 236, 228, 0.14);
+  }
+
+  .hero-contact:hover {
+    border-color: rgba(242, 153, 69, 0.55);
+  }
+
+  .hero-contact-mailto {
+    color: var(--ink-light);
+  }
+
+  .hero-bottom-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.15rem;
+    margin-top: 2rem;
+  }
+
+  .hero-telemetry {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 400px) {
+  .hero-manifesto {
+    font-size: 0.6rem;
+    letter-spacing: 0.055em;
+  }
+
+  .hero-word-top-row {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    margin-bottom: 0.02em;
+  }
+
+  .hero-morph-label {
+    transform: none;
+  }
+
+  .hero-name-solid {
+    font-size: clamp(2.55rem, 13.5vw, 3.4rem);
+  }
+
+  .hero-name-halftone {
+    font-size: clamp(2rem, 10.6vw, 2.75rem);
+  }
+}

@@ -1,0 +1,223 @@
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+  transition:
+    opacity 420ms var(--ease-expo),
+    transform 420ms var(--ease-expo),
+    background-color 280ms var(--ease-cinema),
+    border-color 280ms var(--ease-cinema),
+    color 280ms var(--ease-cinema);
+}
+
+.site-header--visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Contrast state over warm Solar Amber upper hero (>8:1 ink contrast) */
+.site-header--solar {
+  color: var(--ink-solar);
+  background: linear-gradient(
+    180deg,
+    rgba(247, 193, 120, 0.52) 0%,
+    rgba(242, 153, 69, 0.14) 100%
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(9, 5, 8, 0.14);
+}
+
+/* Contrast state over Cosmic Obsidian sections below (>14:1 ink contrast) */
+.site-header--dark {
+  color: var(--ink-light);
+  background: rgba(6, 3, 7, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+}
+
+.site-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.88rem;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: opacity 200ms ease;
+}
+
+.site-header__brand:hover {
+  opacity: 0.78;
+}
+
+.site-header__emblem {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid currentColor;
+  border-color: rgba(9, 5, 8, 0.25);
+}
+
+.site-header--dark .site-header__emblem {
+  border-color: rgba(244, 236, 228, 0.25);
+}
+
+.site-header__nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2.2vw, 1.85rem);
+  min-width: 0;
+}
+
+.site-header__link {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding-block: 0.25rem;
+  transition: opacity 180ms ease;
+}
+
+.site-header__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms var(--ease-expo);
+}
+
+.site-header__link:hover::after,
+.site-header__link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.site-header__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-left: 0.65rem;
+  border-left: 1px solid rgba(9, 5, 8, 0.22);
+}
+
+.site-header--dark .site-header__actions {
+  border-left-color: var(--hairline-strong);
+}
+
+.site-header__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  height: 32px;
+  min-width: 32px;
+  padding-inline: 0.48rem;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    background-color 180ms ease,
+    transform 180ms var(--ease-spring);
+}
+
+.site-header--solar .site-header__icon-btn:hover {
+  background: rgba(9, 5, 8, 0.1);
+}
+
+.site-header--dark .site-header__icon-btn:hover {
+  background: rgba(244, 236, 228, 0.1);
+}
+
+.site-header__icon-btn:active {
+  transform: scale(0.94);
+}
+
+.site-header__icon-btn--active {
+  color: var(--solar);
+}
+
+.site-header--solar .site-header__icon-btn--active {
+  color: var(--ink-solar);
+  background: rgba(9, 5, 8, 0.12);
+}
+
+.site-header--solar :focus-visible {
+  outline-color: var(--ink-solar);
+}
+
+@media (max-width: 640px) {
+  .site-header {
+    height: 56px;
+  }
+
+  .site-header__nav {
+    gap: 0.72rem;
+  }
+
+  .site-header__link {
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+  }
+
+  .site-header__actions {
+    gap: 0.15rem;
+    padding-left: 0.45rem;
+  }
+
+  .site-header__icon-btn {
+    height: 30px;
+    min-width: 30px;
+    padding-inline: 0.32rem;
+  }
+
+  .site-header__sfx-label {
+    display: none;
+  }
+
+  .site-header__brand-text {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 390px) {
+  .site-header__nav {
+    gap: 0.52rem;
+  }
+
+  .site-header__link--craft {
+    display: none;
+  }
+}
