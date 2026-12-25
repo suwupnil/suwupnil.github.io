@@ -227,10 +227,12 @@
 
 .preloader-morph-clone {
   position: fixed;
-  line-height: 1;
+  left: 0;
+  top: 0;
   white-space: nowrap;
   pointer-events: none;
-  will-change: left, top, font-size, transform, opacity;
+  transform-origin: center center;
+  will-change: transform, opacity;
   z-index: 14;
 }
 

@@ -24,7 +24,7 @@
   pointer-events: auto;
 }
 
-/* Over light / warm heroes (horizon, smudge, eclipse) */
+/* Over light / warm heroes (horizon, smudge) */
 .site-header--hero-dark-ink {
   color: #100b0f;
   background: var(--header-hero-bg);
@@ -138,29 +138,6 @@
   border-left-color: color-mix(in srgb, currentColor 22%, transparent);
 }
 
-.site-header__theme-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.38rem;
-  height: 30px;
-  padding-inline: 0.62rem;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: lowercase;
-  white-space: nowrap;
-  transition: background-color 180ms ease, border-color 180ms ease;
-}
-
-.site-header__theme-btn:hover,
-.site-header__theme-btn--open {
-  background: color-mix(in srgb, currentColor 14%, transparent);
-  border-color: currentColor;
-}
-
 .site-header__icon-btn {
   display: inline-flex;
   align-items: center;
@@ -205,18 +182,13 @@
   }
 
   .site-header__link--craft,
-  .site-header__sfx-label,
-  .site-header__theme-label {
+  .site-header__sfx-label {
     display: none;
   }
 
   .site-header__actions {
     gap: 0.12rem;
     padding-left: 0.4rem;
-  }
-
-  .site-header__theme-btn {
-    padding-inline: 0.46rem;
   }
 
   .site-header__icon-btn {

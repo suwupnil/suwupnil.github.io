@@ -3,11 +3,10 @@ import Lenis from 'lenis';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { HeroArtwork } from './components/themes/HeroArtwork';
-import './components/themes/HeroArtwork.css';
 import { PreloaderMorph } from './components/PreloaderMorph';
 import { Header } from './components/Header';
-import { ThemeDock } from './components/ThemeDock';
 import { HeroSection } from './components/HeroSection';
+import type { MorphTargetId, MorphTargetVisibility, SectionId } from './components/themes/heroes/types';
 import { BloodRewrites } from './components/BloodRewrites';
 import { SelectedProjects } from './components/SelectedProjects';
 import { CreatorTimeline } from './components/CreatorTimeline';
@@ -17,7 +16,6 @@ import {
   THEME_MAP,
   applyThemeToDocument,
   getInitialTheme,
-  pickRandomTheme,
   resolveThemeFromPath,
   type ThemeConfig,
   type ThemeId,
@@ -30,12 +28,27 @@ type Sparkle = { id: number; x: number; y: number; dx: number; dy: number; rot: 
 
 const EMAIL = 'sw@pnil.me';
 const JADU_SEQUENCE = 'bcfe';
+const HIDDEN_MORPH_TARGETS: MorphTargetVisibility = {
+  namePnilVisible: false,
+  emailPnilmeVisible: false,
+  handlePnilVisible: false,
+};
+const VISIBLE_MORPH_TARGETS: MorphTargetVisibility = {
+  namePnilVisible: true,
+  emailPnilmeVisible: true,
+  handlePnilVisible: true,
+};
+
+function normalizePathname(pathname: string): string {
+  const cleaned = pathname.replace(/\/+$/, '');
+  return cleaned || '/';
+}
 
 export default function App() {
-  const [activeTheme, setActiveTheme] = useState<ThemeConfig>(() => getInitialTheme().theme);
-  const [dockOpen, setDockOpen] = useState(false);
+  const [activeTheme, setActiveTheme] = useState<ThemeConfig>(() => getInitialTheme());
   const [introRunKey, setIntroRunKey] = useState(0);
   const [introPhase, setIntroPhase] = useState<'loading' | 'splitting' | 'done'>('loading');
+  const [morphTargets, setMorphTargets] = useState<MorphTargetVisibility>(HIDDEN_MORPH_TARGETS);
   const [introProgress, setIntroProgress] = useState(0);
   const [rendererBackend, setRendererBackend] = useState<RendererBackend>('webgl2');
   const [sfxEnabled, setSfxEnabled] = useState(false);
@@ -46,6 +59,9 @@ export default function App() {
   const [sparkles, setSparkles] = useState<Sparkle[]>([]);
 
   const lenisRef = useRef<Lenis | null>(null);
+  const lastPathnameRef = useRef<string>(
+    typeof window !== 'undefined' ? normalizePathname(window.location.pathname) : '/'
+  );
   const toastTimerRef = useRef<number | null>(null);
   const keyBufferRef = useRef('');
   const sparkleIdRef = useRef(0);
@@ -55,18 +71,69 @@ export default function App() {
     applyThemeToDocument(activeTheme);
   }, [activeTheme]);
 
-  // Browser back/forward navigation across /<slug> directory routes
+  const handleNavigateSection = useCallback((sectionId: SectionId) => {
+    const nextUrl =
+      sectionId === 'top'
+        ? `${window.location.pathname}${window.location.search}`
+        : `#${sectionId}`;
+    window.history.replaceState(window.history.state, '', nextUrl);
+    if (sectionId === 'top') {
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, { duration: 1.0 });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(target, { duration: 1.0 });
+    } else {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
+  const handleMorphTargetLand = useCallback((id: MorphTargetId) => {
+    setMorphTargets((prev) => {
+      if (id === 'name' && !prev.namePnilVisible) return { ...prev, namePnilVisible: true };
+      if (id === 'email' && !prev.emailPnilmeVisible) return { ...prev, emailPnilmeVisible: true };
+      if (id === 'handle' && !prev.handlePnilVisible) return { ...prev, handlePnilVisible: true };
+      return prev;
+    });
+  }, []);
+
+  // Browser back/forward navigation across /<slug> directory routes (ignore hash-only changes!)
   useEffect(() => {
     const onPopState = () => {
+      const nextPath = normalizePathname(window.location.pathname);
+      if (nextPath === lastPathnameRef.current) {
+        const hashId = window.location.hash.replace(/^#/, '');
+        if (hashId === 'top') {
+          lenisRef.current
+            ? lenisRef.current.scrollTo(0, { duration: 0.9 })
+            : window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (hashId) {
+          const el = document.getElementById(hashId);
+          if (el) {
+            lenisRef.current
+              ? lenisRef.current.scrollTo(el, { duration: 0.9 })
+              : el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+        return;
+      }
+      lastPathnameRef.current = nextPath;
       const slug = resolveThemeFromPath(window.location.pathname);
       if (slug) {
         setActiveTheme(THEME_MAP[slug]);
       } else {
-        setActiveTheme(pickRandomTheme());
+        setActiveTheme(THEME_MAP.horizon);
       }
       window.scrollTo({ top: 0, behavior: 'auto' });
       lenisRef.current?.scrollTo(0, { immediate: true });
       setIntroProgress(0);
+      setMorphTargets(HIDDEN_MORPH_TARGETS);
       setIntroPhase('loading');
       setIntroRunKey((k) => k + 1);
     };
@@ -118,13 +185,15 @@ export default function App() {
     (id: ThemeId) => {
       const next = THEME_MAP[id];
       if (!next) return;
-      if (window.location.pathname.replace(/\/+$/, '') !== `/${next.slug}`) {
+      if (normalizePathname(window.location.pathname) !== `/${next.slug}`) {
         window.history.pushState({ theme: next.slug }, '', `/${next.slug}`);
+        lastPathnameRef.current = `/${next.slug}`;
       }
       setActiveTheme(next);
       window.scrollTo({ top: 0, behavior: 'auto' });
       lenisRef.current?.scrollTo(0, { immediate: true });
       setIntroProgress(0);
+      setMorphTargets(HIDDEN_MORPH_TARGETS);
       setIntroPhase('loading');
       setIntroRunKey((k) => k + 1);
       soundEngine.tick();
@@ -132,11 +201,6 @@ export default function App() {
     },
     [showToast]
   );
-
-  const handleShuffleTheme = useCallback(() => {
-    const next = pickRandomTheme(activeTheme.id);
-    handleSelectTheme(next.id);
-  }, [activeTheme.id, handleSelectTheme]);
 
   const handleCopyEmail = useCallback(() => {
     navigator.clipboard?.writeText(EMAIL).catch(() => {});
@@ -166,10 +230,10 @@ export default function App() {
   }, [showToast]);
 
   const handleReplayIntro = useCallback(() => {
-    setDockOpen(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
     lenisRef.current?.scrollTo(0, { immediate: true });
     setIntroProgress(0);
+    setMorphTargets(HIDDEN_MORPH_TARGETS);
     setIntroPhase('loading');
     setIntroRunKey((k) => k + 1);
     soundEngine.tick();
@@ -283,26 +347,17 @@ export default function App() {
         <Header
           visible={introPhase === 'done'}
           activeTheme={activeTheme}
-          dockOpen={dockOpen}
           sfxEnabled={sfxEnabled}
-          onToggleDock={() => setDockOpen((o) => !o)}
           onToggleSfx={handleToggleSfx}
           onReplayIntro={handleReplayIntro}
-          onCopyEmail={handleCopyEmail}
-        />
-
-        <ThemeDock
-          open={dockOpen}
-          activeTheme={activeTheme}
-          onClose={() => setDockOpen(false)}
-          onSelectTheme={handleSelectTheme}
-          onShuffle={handleShuffleTheme}
+          onNavigateSection={handleNavigateSection}
         />
 
         <main className="main-stage">
           <HeroSection
             theme={activeTheme}
             introPhase={introPhase}
+            morphTargets={morphTargets}
             copiedEmail={copiedEmail}
             onCopyEmail={handleCopyEmail}
             onFlare={triggerFlare}
@@ -310,6 +365,7 @@ export default function App() {
               soundEngine.uwuPop();
               spawnSparkles(x, y, 8);
             }}
+            onNavigateSection={handleNavigateSection}
             rendererBackend={rendererBackend}
             jaduMode={jaduMode}
           />
@@ -339,7 +395,11 @@ export default function App() {
             key={`${activeTheme.id}-${introRunKey}`}
             runKey={introRunKey}
             theme={activeTheme}
+            onMorphTargetLand={handleMorphTargetLand}
             onPhaseChange={(phase) => {
+              if (phase === 'done') {
+                setMorphTargets(VISIBLE_MORPH_TARGETS);
+              }
               setIntroPhase(phase);
               if (phase === 'splitting') {
                 soundEngine.morphChime();

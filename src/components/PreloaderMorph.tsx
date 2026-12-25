@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { ThemeConfig } from '../data/themes';
+import type { MorphTargetId } from './themes/heroes/types';
 import './PreloaderMorph.css';
 
 interface PreloaderMorphProps {
@@ -7,10 +8,12 @@ interface PreloaderMorphProps {
   theme: ThemeConfig;
   onPhaseChange: (phase: 'loading' | 'splitting' | 'done') => void;
   onIntroProgress: (p: number) => void;
+  onMorphTargetLand?: (id: MorphTargetId) => void;
 }
 
 interface FlightSpec {
-  id: 'name' | 'email' | 'handle';
+  id: MorphTargetId;
+  selector: string;
   text: string;
   startX: number;
   startY: number;
@@ -22,7 +25,8 @@ interface FlightSpec {
   endFontWeight: string;
   endFontStyle: string;
   endTextTransform: string;
-  endLetterSpacing: string;
+  endLetterSpacingPx: number;
+  endLineHeightRatio: number;
   endColor: string;
   startColor: string;
   curveX: number;
@@ -30,7 +34,11 @@ interface FlightSpec {
   delay: number;
   duration: number;
   strokeColor: string;
+  /** Render at the larger font size so GPU scaling never upscales small bitmaps */
+  renderFontSize: number;
 }
+
+const ALL_TARGET_IDS: MorphTargetId[] = ['name', 'email', 'handle'];
 
 function isTransparentColor(color: string): boolean {
   const normalized = color.replace(/\s+/g, '').toLowerCase();
@@ -71,11 +79,16 @@ function quadBezier(p0: number, p1: number, p2: number, t: number): number {
   return mt * mt * p0 + 2 * mt * t * p1 + t * t * p2;
 }
 
+function clamp01(v: number): number {
+  return v <= 0 ? 0 : v >= 1 ? 1 : v;
+}
+
 export function PreloaderMorph({
   runKey,
   theme,
   onPhaseChange,
   onIntroProgress,
+  onMorphTargetLand,
 }: PreloaderMorphProps) {
   const [phase, setPhase] = useState<'loading' | 'splitting'>('loading');
   const [charge, setCharge] = useState(0);
@@ -87,15 +100,22 @@ export function PreloaderMorph({
   const fullWordRef = useRef<HTMLDivElement>(null);
   const onPhaseChangeRef = useRef(onPhaseChange);
   const onIntroProgressRef = useRef(onIntroProgress);
+  const onMorphTargetLandRef = useRef(onMorphTargetLand);
   const themeRef = useRef(theme);
+  const tickCountRef = useRef(0);
+  const landedFrameRef = useRef<Partial<Record<MorphTargetId, number>>>({});
+  const flightsRef = useRef<FlightSpec[]>([]);
+  const resyncedRef = useRef(false);
+
   onPhaseChangeRef.current = onPhaseChange;
   onIntroProgressRef.current = onIntroProgress;
+  onMorphTargetLandRef.current = onMorphTargetLand;
   themeRef.current = theme;
 
-  const measureFlights = (): FlightSpec[] => {
+  const measureFlights = (): { specs: FlightSpec[]; skipped: MorphTargetId[] } => {
     const pnilEl = pnilRef.current;
     const fullEl = fullWordRef.current;
-    if (!pnilEl || !fullEl) return [];
+    if (!pnilEl || !fullEl) return { specs: [], skipped: [...ALL_TARGET_IDS] };
 
     const pnilRect = pnilEl.getBoundingClientRect();
     const fullRect = fullEl.getBoundingClientRect();
@@ -104,9 +124,10 @@ export function PreloaderMorph({
     const tVars = themeRef.current.vars;
 
     const specs: FlightSpec[] = [];
+    const skipped: MorphTargetId[] = [];
 
     const pushSpec = (
-      id: FlightSpec['id'],
+      id: MorphTargetId,
       selector: string,
       text: string,
       originRect: DOMRect,
@@ -118,27 +139,50 @@ export function PreloaderMorph({
       strokeColor: string
     ) => {
       const target = document.querySelector(selector) as HTMLElement | null;
-      if (!target) return;
+      if (!target) {
+        skipped.push(id);
+        return;
+      }
       const r = target.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) return;
-      // Ignore off-screen mobile elements outside reasonable viewport bounds
-      if (r.bottom < -60 || r.top > window.innerHeight + 220) return;
+      if (r.width === 0 || r.height === 0) {
+        skipped.push(id);
+        return;
+      }
+      // If a target sits completely outside the viewport bounds, skip flying and reveal it directly
+      if (r.bottom < -60 || r.top > window.innerHeight + 260) {
+        skipped.push(id);
+        return;
+      }
       const cs = getComputedStyle(target);
+      const endFontSize = parseFloat(cs.fontSize) || startFs * 0.6;
       const resolvedEndColor = isTransparentColor(cs.color) ? startColor : cs.color;
+      const endLetterSpacingPx = cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing) || 0;
+      const rawLineHeight = parseFloat(cs.lineHeight);
+      const endLineHeightRatio =
+        Number.isFinite(rawLineHeight) && endFontSize > 0
+          ? rawLineHeight / endFontSize
+          : 1;
+
+      // Render large targets at exact endFontSize so GPU scaling settles at scale(1) with identical glyph hinting.
+      // For tiny targets (like contact sw@pnil.me), rasterize at startFontSize and GPU-downscale crisply.
+      const renderFontSize = endFontSize >= startFs * 0.45 ? endFontSize : startFs;
+
       specs.push({
         id,
+        selector,
         text,
         startX: originRect.left + originRect.width / 2,
         startY: originRect.top + originRect.height / 2,
         startFontSize: startFs,
         endX: r.left + r.width / 2,
         endY: r.top + r.height / 2,
-        endFontSize: parseFloat(cs.fontSize) || startFs * 0.6,
+        endFontSize,
         endFontFamily: cs.fontFamily,
         endFontWeight: cs.fontWeight,
         endFontStyle: cs.fontStyle,
         endTextTransform: cs.textTransform,
-        endLetterSpacing: cs.letterSpacing,
+        endLetterSpacingPx,
+        endLineHeightRatio,
         endColor: resolvedEndColor,
         startColor,
         curveX,
@@ -146,10 +190,11 @@ export function PreloaderMorph({
         delay,
         duration,
         strokeColor,
+        renderFontSize,
       });
     };
 
-    // 1. pnil -> me: Swa[pnil]
+    // 1. pnil -> me: Swa[pnil] (lands at splitP = 0.70)
     pushSpec(
       'name',
       '[data-morph-target="name-pnil"]',
@@ -158,12 +203,12 @@ export function PreloaderMorph({
       -55,
       -70,
       0.0,
-      0.72,
+      0.7,
       tVars['--preloader-accent'] || '#f29945',
       tVars['--solar'] || '#f29945'
     );
 
-    // 2. pnil.me -> contact: sw@[pnil.me]
+    // 2. pnil.me -> contact: sw@[pnil.me] (lands at splitP = 0.82)
     pushSpec(
       'email',
       '[data-morph-target="email-pnilme"]',
@@ -171,13 +216,13 @@ export function PreloaderMorph({
       fullRect,
       65,
       48,
-      0.1,
-      0.78,
+      0.08,
+      0.74,
       tVars['--preloader-ink'] || '#f4ece4',
       tVars['--solar-light'] || '#f8c47b'
     );
 
-    // 3. pnil -> suwu[pnil]
+    // 3. pnil -> suwu[pnil] (lands at splitP = 0.88 — leaves ~146ms settle margin before unmount)
     pushSpec(
       'handle',
       '[data-morph-target="handle-pnil"]',
@@ -185,13 +230,13 @@ export function PreloaderMorph({
       pnilRect,
       -90,
       78,
-      0.16,
-      0.8,
+      0.14,
+      0.74,
       tVars['--preloader-accent-2'] || '#eb93ba',
       tVars['--orchid-soft'] || '#eb93ba'
     );
 
-    return specs;
+    return { specs, skipped };
   };
 
   useLayoutEffect(() => {
@@ -203,6 +248,10 @@ export function PreloaderMorph({
     setCharge(0);
     setSplitP(0);
     setFlights([]);
+    flightsRef.current = [];
+    landedFrameRef.current = {};
+    tickCountRef.current = 0;
+    resyncedRef.current = false;
     onIntroProgressRef.current(0);
 
     const loadMs = prefersReduced ? REDUCED_HOLD_MS : LOAD_DURATION_MS;
@@ -213,9 +262,62 @@ export function PreloaderMorph({
     let phaseSwitched = false;
     const startTime = performance.now();
 
+    const markLanded = (id: MorphTargetId) => {
+      if (landedFrameRef.current[id] !== undefined) return;
+      landedFrameRef.current[id] = tickCountRef.current;
+      onMorphTargetLandRef.current?.(id);
+    };
+
+    const remeasureActiveRects = () => {
+      if (disposed || !phaseSwitched || prefersReduced) return;
+      const current = flightsRef.current;
+      if (!current.length) return;
+      let changed = false;
+      const next = current.map((spec) => {
+        const el = document.querySelector(spec.selector) as HTMLElement | null;
+        if (!el) return spec;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) return spec;
+        const endX = r.left + r.width / 2;
+        const endY = r.top + r.height / 2;
+        const cs = getComputedStyle(el);
+        const endFontSize = parseFloat(cs.fontSize) || spec.endFontSize;
+        if (
+          Math.abs(endX - spec.endX) > 0.25 ||
+          Math.abs(endY - spec.endY) > 0.25 ||
+          Math.abs(endFontSize - spec.endFontSize) > 0.25
+        ) {
+          changed = true;
+          const endLetterSpacingPx =
+            cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing) || 0;
+          const rawLineHeight = parseFloat(cs.lineHeight);
+          const endLineHeightRatio =
+            Number.isFinite(rawLineHeight) && endFontSize > 0
+              ? rawLineHeight / endFontSize
+              : spec.endLineHeightRatio;
+          const renderFontSize =
+            endFontSize >= spec.startFontSize * 0.45 ? endFontSize : spec.startFontSize;
+          return {
+            ...spec,
+            endX,
+            endY,
+            endFontSize,
+            endLetterSpacingPx,
+            endLineHeightRatio,
+            renderFontSize,
+          };
+        }
+        return spec;
+      });
+      if (changed) {
+        flightsRef.current = next;
+        setFlights(next);
+      }
+    };
+
     const remeasureIfActive = () => {
       if (!disposed && phaseSwitched && !prefersReduced) {
-        setFlights(measureFlights());
+        remeasureActiveRects();
       }
     };
 
@@ -224,7 +326,20 @@ export function PreloaderMorph({
     }
     window.addEventListener('resize', remeasureIfActive, { passive: true });
 
+    const finishAfterPaintHold = (framesLeft: number) => {
+      if (disposed) return;
+      tickCountRef.current += 1;
+      if (framesLeft > 0) {
+        rafId = requestAnimationFrame(() => finishAfterPaintHold(framesLeft - 1));
+      } else {
+        onIntroProgressRef.current(1);
+        onPhaseChangeRef.current('done');
+      }
+    };
+
     const tick = (now: number) => {
+      if (disposed) return;
+      tickCountRef.current += 1;
       const elapsed = now - startTime;
 
       if (elapsed < loadMs) {
@@ -241,8 +356,13 @@ export function PreloaderMorph({
       if (!phaseSwitched) {
         phaseSwitched = true;
         setCharge(1);
-        if (!prefersReduced) {
-          setFlights(measureFlights());
+        if (prefersReduced) {
+          for (const id of ALL_TARGET_IDS) markLanded(id);
+        } else {
+          const { specs, skipped } = measureFlights();
+          flightsRef.current = specs;
+          setFlights(specs);
+          for (const id of skipped) markLanded(id);
         }
         setPhase('splitting');
         onPhaseChangeRef.current('splitting');
@@ -251,6 +371,21 @@ export function PreloaderMorph({
       const splitElapsed = elapsed - loadMs;
       const splitRaw = Math.min(1, splitElapsed / splitMs);
       const splitEased = prefersReduced ? splitRaw : easeOutExpo(splitRaw);
+
+      if (!prefersReduced) {
+        // Re-sync live DOM rects once mid-flight so late font metrics never cause a landing jump
+        if (!resyncedRef.current && splitRaw >= 0.45) {
+          resyncedRef.current = true;
+          remeasureActiveRects();
+        }
+        // Reveal each real DOM target at full opacity: 1 slightly BEFORE its clone starts fading out
+        for (const f of flightsRef.current) {
+          const localRaw = (splitRaw - f.delay) / f.duration;
+          if (localRaw >= 0.82) {
+            markLanded(f.id);
+          }
+        }
+      }
 
       setSplitP(splitRaw);
       const canvasProgress = prefersReduced
@@ -261,8 +396,10 @@ export function PreloaderMorph({
       if (splitRaw < 1) {
         rafId = requestAnimationFrame(tick);
       } else {
-        onIntroProgressRef.current(1);
-        onPhaseChangeRef.current('done');
+        // Guarantee all targets are revealed before releasing the preloader layer,
+        // and hold for 2 animation frames so React commit + paint have completed atomically.
+        for (const id of ALL_TARGET_IDS) markLanded(id);
+        rafId = requestAnimationFrame(() => finishAfterPaintHold(2));
       }
     };
 
@@ -281,7 +418,7 @@ export function PreloaderMorph({
 
   // Shutter reveal animation per theme preloaderStyle
   const shutterMove = reducedMode ? 0 : easeInOutCubic(Math.min(1, splitP * 1.18)) * 104;
-  const shutterStyle = (which: 'top' | 'bottom'): React.CSSProperties => {
+  const shutterStyle = (which: 'top' | 'bottom'): CSSProperties => {
     if (reducedMode) return {};
     switch (theme.preloaderStyle) {
       case 'curtain-v':
@@ -305,7 +442,7 @@ export function PreloaderMorph({
               top: 0,
               height: '100%',
               background: 'var(--preloader-bg)',
-              clipPath: `polygon(0 0, 100% 0, 100% 100%, 0 100%)`,
+              clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
               opacity: Math.max(0, 1 - splitP * 1.15),
               transform: `scale(${1 + splitP * 0.08})`,
               maskImage: `radial-gradient(circle at 50% 50%, transparent ${radius}%, black ${radius + 2.5}%)`,
@@ -385,7 +522,12 @@ export function PreloaderMorph({
       <div
         className="preloader-center"
         style={{
-          opacity: isSplitting && flights.length > 0 && !reducedMode ? 0 : isSplitting ? Math.max(0, 1 - splitP * 2.5) : 1,
+          opacity:
+            isSplitting && flights.length > 0 && !reducedMode
+              ? 0
+              : isSplitting
+              ? Math.max(0, 1 - splitP * 2.5)
+              : 1,
         }}
         aria-hidden="true"
       >
@@ -420,7 +562,7 @@ export function PreloaderMorph({
         </div>
       </div>
 
-      {/* Live SVG guide ribbons + flying clones morphing pnil.me -> me: Swapnil / sw@pnil.me / suwupnil */}
+      {/* Live SVG guide ribbons + GPU-composited flying clones */}
       {isSplitting && !reducedMode && flights.length > 0 && (
         <div className="preloader-morph-layer" aria-hidden="true">
           <svg
@@ -430,11 +572,15 @@ export function PreloaderMorph({
           >
             {flights.map((f) => {
               const localRaw = (splitP - f.delay) / f.duration;
-              const local = Math.max(0, Math.min(1, localRaw));
+              const local = clamp01(localRaw);
               const ctrlX = (f.startX + f.endX) * 0.5 + f.curveX;
               const ctrlY = (f.startY + f.endY) * 0.5 + f.curveY;
               const trailOpacity =
-                local <= 0 ? 0 : local < 0.7 ? Math.sin((local / 0.7) * Math.PI) * 0.55 : Math.max(0, (1 - local) * 1.4);
+                local <= 0
+                  ? 0
+                  : local < 0.7
+                  ? Math.sin((local / 0.7) * Math.PI) * 0.55
+                  : Math.max(0, (1 - local) * 1.4);
               const d = `M ${f.startX} ${f.startY} Q ${ctrlX} ${ctrlY} ${f.endX} ${f.endY}`;
               return (
                 <path
@@ -453,24 +599,52 @@ export function PreloaderMorph({
 
           {flights.map((f) => {
             const localRaw = (splitP - f.delay) / f.duration;
-            const local = Math.max(0, Math.min(1, localRaw));
+            const local = clamp01(localRaw);
             const e = easeInOutCubic(local);
             const ctrlX = (f.startX + f.endX) * 0.5 + f.curveX;
             const ctrlY = (f.startY + f.endY) * 0.5 + f.curveY;
             const x = quadBezier(f.startX, ctrlX, f.endX, e);
             const y = quadBezier(f.startY, ctrlY, f.endY, e);
-            const fs = f.startFontSize + (f.endFontSize - f.startFontSize) * e;
-            // Subtle crisp glow halo mid-flight, fading to zero at docking
-            const glowAlpha = Math.sin(e * Math.PI) * 0.65;
-            // Clean quick fade-in for staggered clones so they peel off pnil.me instead of piling up
-            const entryFade = f.id === 'name' ? 1 : Math.min(1, Math.max(0, (localRaw + 0.04) / 0.14));
-            // Crossfade smoothly into exact underlying hero DOM text during final 10%
-            const exitFade =
-              localRaw >= 1
-                ? 0
-                : localRaw > 0.9
-                ? 1 - (localRaw - 0.9) / 0.1
-                : 1;
+
+            // Animate purely via GPU transform scale relative to renderFontSize (zero subpixel hinting snap)
+            const visualFs = f.startFontSize + (f.endFontSize - f.startFontSize) * e;
+            const baseScale = visualFs / Math.max(f.renderFontSize, 1);
+            const arcPop = 1 + Math.sin(e * Math.PI) * 0.05;
+            const finalScale = local >= 1 ? f.endFontSize / Math.max(f.renderFontSize, 1) : baseScale * arcPop;
+
+            // Keep letter-spacing proportional to renderFontSize so landing matches target DOM 1:1
+            const scaledLetterSpacingPx =
+              f.endFontSize > 0
+                ? (f.endLetterSpacingPx / f.endFontSize) * f.renderFontSize
+                : 0;
+
+            // Smooth color transition without a hard snap mid-flight
+            const colorT = clamp01(e / 0.58);
+            const startPct = Math.round((1 - colorT) * 100);
+            const blendedColor =
+              colorT >= 1
+                ? f.endColor
+                : colorT <= 0
+                ? f.startColor
+                : `color-mix(in srgb, ${f.startColor} ${startPct}%, ${f.endColor})`;
+
+            // Mid-flight glow fades cleanly to zero before handoff
+            const glowAlpha = local >= 0.85 ? 0 : Math.sin((local / 0.85) * Math.PI) * 0.6;
+
+            // Clean quick peel-in for staggered clones
+            const entryFade =
+              f.id === 'name' ? 1 : clamp01((localRaw + 0.04) / 0.14);
+
+            // Atomic handoff: clone NEVER fades until underlying DOM target has been
+            // flipped to opacity: 1 AND painted for >= 2 animation frames.
+            const landedFrame = landedFrameRef.current[f.id];
+            const targetPainted =
+              landedFrame !== undefined && tickCountRef.current >= landedFrame + 2;
+
+            let exitFade = 1;
+            if (targetPainted && localRaw >= 0.92) {
+              exitFade = 1 - clamp01((localRaw - 0.92) / 0.08);
+            }
             const cloneOpacity = entryFade * exitFade;
 
             return (
@@ -478,21 +652,20 @@ export function PreloaderMorph({
                 key={`clone-${f.id}`}
                 className={`preloader-morph-clone preloader-morph-clone--${f.id}`}
                 style={{
-                  left: `${x}px`,
-                  top: `${y}px`,
-                  fontSize: `${fs}px`,
+                  fontSize: `${f.renderFontSize}px`,
+                  lineHeight: f.endLineHeightRatio,
                   fontFamily: f.endFontFamily,
                   fontWeight: f.endFontWeight,
                   fontStyle: f.endFontStyle,
-                  textTransform: f.endTextTransform as React.CSSProperties['textTransform'],
-                  letterSpacing: f.endLetterSpacing,
-                  color: e < 0.3 ? f.startColor : f.endColor,
+                  textTransform: f.endTextTransform as CSSProperties['textTransform'],
+                  letterSpacing: `${scaledLetterSpacingPx}px`,
+                  color: blendedColor,
                   opacity: cloneOpacity,
                   textShadow:
-                    glowAlpha > 0.05
+                    glowAlpha > 0.04
                       ? `0 0 ${Math.round(28 * glowAlpha)}px ${f.strokeColor}`
                       : 'none',
-                  transform: `translate(-50%, -50%) scale(${1 + Math.sin(e * Math.PI) * 0.06})`,
+                  transform: `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${finalScale})`,
                 }}
               >
                 {f.text}

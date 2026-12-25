@@ -1,0 +1,484 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Cyanotype Cross — Scoped Hero Stylesheet
+   Matches reference.png & DESIGN_GUIDELINES.md with zero edits to global CSS.
+   CRITICAL: Zero resting transforms on any ancestor of data-morph-target spans!
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.hero-poster.hero-theme--cyanotype {
+  position: relative;
+  isolation: isolate;
+  background: #111315;
+  overflow: hidden;
+  overflow-x: clip;
+  cursor: crosshair;
+}
+
+.cyanotype-canvas-host {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: #111315;
+}
+
+.cyanotype-gpu-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Subtle Cursor Drafting Crosshair & Optical Coordinate Pill ── */
+.cyanotype-loupe-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cyanotype-crosshair-x,
+.cyanotype-crosshair-y {
+  position: absolute;
+  background: rgba(181, 219, 240, 0.22);
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+.cyanotype-crosshair-x {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(181, 219, 240, 0.24) 0%,
+    rgba(181, 219, 240, 0.06) 20%,
+    transparent 35%,
+    transparent 65%,
+    rgba(181, 219, 240, 0.06) 80%,
+    rgba(181, 219, 240, 0.24) 100%
+  );
+}
+
+.cyanotype-crosshair-y {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(181, 219, 240, 0.22) 0%,
+    transparent 24%,
+    transparent 76%,
+    rgba(181, 219, 240, 0.22) 100%
+  );
+}
+
+.cyanotype-coord-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.34rem 0.68rem;
+  border-radius: 5px;
+  border: 1px solid rgba(196, 224, 240, 0.26);
+  background: rgba(15, 19, 23, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: var(--font-mono, 'Azeret Mono', ui-monospace, monospace);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: #e6ecef;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(6, 9, 12, 0.48);
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+.cyanotype-coord-pill strong {
+  color: #f0eef1;
+  font-weight: 500;
+}
+
+.cyanotype-coord-pill span {
+  color: #9dc2d8;
+}
+
+/* ── Main Poster Stage ── */
+.hero-poster.hero-theme--cyanotype .hero-cyanotype-stage {
+  position: relative;
+  z-index: 4;
+  height: 100%;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding-top: calc(64px + clamp(0.85rem, 2.2vh, 1.55rem));
+  padding-bottom: clamp(1.25rem, 3.2vh, 2.3rem);
+  pointer-events: none;
+}
+
+.hero-poster.hero-theme--cyanotype .hero-cyanotype-stage button,
+.hero-poster.hero-theme--cyanotype .hero-cyanotype-stage a {
+  pointer-events: auto;
+}
+
+/* ── Whisper-quiet Outer Corner Micro-caps ── */
+.hero-poster.hero-theme--cyanotype .hero-cyanotype-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  font-family: var(--font-mono, 'Azeret Mono', ui-monospace, monospace);
+  font-size: clamp(0.62rem, 0.8vw, 0.72rem);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(196, 220, 235, 0.74);
+  user-select: none;
+}
+
+/* ── Monumental Asymmetric Album-Style Dual-Wordmark Lockup ── */
+.hero-poster.hero-theme--cyanotype .hero-cyanotype-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding-bottom: clamp(0.5rem, 2vh, 1.8rem);
+}
+
+.hero-poster.hero-theme--cyanotype .hero-cyanotype-lockup {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 100%;
+}
+
+/* Zero resting transform on morph ancestors! */
+.hero-poster.hero-theme--cyanotype .hero-cyanotype-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: clamp(0.5rem, 1.35vw, 1.25rem);
+  transform: none;
+}
+
+.hero-poster.hero-theme--cyanotype .hero-cyanotype-name .hero-morph-label {
+  font-family: var(--font-mono, 'Azeret Mono', ui-monospace, monospace);
+  font-size: clamp(1rem, 2.05vw, 1.85rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #b5dbf0;
+  line-height: 1;
+  text-shadow:
+    0 2px 10px rgba(8, 12, 16, 0.90),
+    0 0 18px rgba(150, 204, 232, 0.50);
+  /* Subtle visual raise without transform so FLIP math stays pristine */
+  margin-bottom: 0.22em;
+  transform: none;
+}
+
+.hero-poster.hero-theme--cyanotype .hero-cyanotype-name .hero-name-solid {
+  font-family: 'Archivo Black', var(--font-display, system-ui, sans-serif);
+  font-weight: 400;
+  font-size: clamp(2.85rem, 11.4vw, 9.6rem);
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+  text-transform: none;
+  color: #f0eef1;
+  white-space: nowrap;
+  margin: 0;
+  text-shadow:
+    0 2px 10px rgba(8, 12, 16, 0.88),
+    0 0 26px rgba(12, 24, 34, 0.72),
+    0 0 18px rgba(181, 219, 240, 0.36),
+    0 0 2px rgba(240, 238, 241, 0.85);
+}
+
+.hero-poster.hero-theme--cyanotype .hero-cyanotype-sub {
+  align-self: flex-end;
+  margin-top: clamp(-0.22rem, -0.35vw, 0.05rem);
+  margin-right: clamp(-0.15rem, 0.4vw, 0.35rem);
+  padding-left: clamp(0.8rem, 14vw, 13.5rem);
+  max-width: 100%;
+  transform: none;
+}
+
+.hero-poster.hero-theme--cyanotype .hero-cyanotype-handle {
+  font-family: 'Archivo Black', var(--font-display, system-ui, sans-serif);
+  font-weight: 400;
+  font-size: clamp(2.15rem, 8.8vw, 7.6rem);
+  line-height: 0.88;
+  letter-spacing: -0.042em;
+  text-transform: none;
+  white-space: nowrap;
+  color: #f0eef1;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-shadow:
+    0 2px 10px rgba(8, 12, 16, 0.90),
+    0 0 22px rgba(12, 24, 34, 0.76),
+    0 0 16px rgba(181, 219, 240, 0.34),
+    0 0 2px rgba(240, 238, 241, 0.82);
+}
+
+.hero-poster.hero-theme--cyanotype .hero-cyanotype-handle .hero-uwu-seg {
+  color: #b5dbf0;
+  text-shadow: none;
+  background-image:
+    radial-gradient(rgba(12, 24, 34, 0.26) 0.75px, transparent 1.1px),
+    linear-gradient(180deg, #dcf1fc 0%, #b5dbf0 54%, #8ac4e3 100%);
+  background-size: 3.5px 3.5px, 100% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 2px 9px rgba(8, 12, 16, 0.88))
+    drop-shadow(0 0 14px rgba(181, 219, 240, 0.45));
+  transition: transform 320ms var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)), filter 240ms ease;
+}
+
+.hero-poster.hero-theme--cyanotype .hero-cyanotype-handle:hover .hero-uwu-seg {
+  filter: drop-shadow(0 0 20px rgba(208, 234, 248, 0.72)) drop-shadow(0 2px 8px rgba(8, 12, 16, 0.75));
+  transform: scaleX(1.1) scaleY(0.9) translateY(-2px);
+}
+
+/* ── Bottom Bar (matches reference.png) ── */
+.hero-poster.hero-theme--cyanotype .cyanotype-bottom-bar {
+  align-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  width: 100%;
+  z-index: 5;
+}
+
+.hero-poster.hero-theme--cyanotype .hero-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0 0 0.25rem;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.hero-poster.hero-theme--cyanotype .hero-contact-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-family: var(--font-mono, 'Azeret Mono', ui-monospace, monospace);
+  font-size: clamp(0.74rem, 1vw, 0.86rem);
+  letter-spacing: 0.04em;
+  color: #adc2cf;
+  padding: 0.1rem 0;
+  cursor: pointer;
+}
+
+.hero-poster.hero-theme--cyanotype .hero-contact-addr {
+  border-bottom: 1px solid rgba(181, 219, 240, 0.56);
+  padding-bottom: 2px;
+  transition: border-color 220ms ease;
+}
+
+.hero-poster.hero-theme--cyanotype .hero-contact:hover .hero-contact-addr {
+  border-bottom-color: #b5dbf0;
+}
+
+.hero-poster.hero-theme--cyanotype .hero-contact-sw {
+  color: #b5dbf0;
+}
+
+.hero-poster.hero-theme--cyanotype .hero-contact-domain {
+  color: #f0eef1;
+}
+
+.hero-poster.hero-theme--cyanotype .hero-contact-status {
+  color: #9dc2d8;
+  margin-left: 0.32rem;
+  align-self: center;
+}
+
+.hero-poster.hero-theme--cyanotype .hero-contact-mailto {
+  color: #9dc2d8;
+}
+
+.hero-poster.hero-theme--cyanotype .hero-contact-mailto:hover {
+  color: #f0eef1;
+  background: rgba(181, 219, 240, 0.14);
+}
+
+.hero-poster.hero-theme--cyanotype .hero-telemetry {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.hero-poster.hero-theme--cyanotype .cyanotype-backend-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.36rem 0.92rem;
+  border-radius: 999px;
+  border: 1px solid rgba(196, 224, 240, 0.34);
+  background: rgba(17, 19, 21, 0.58);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: var(--font-mono, 'Azeret Mono', ui-monospace, monospace);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #adc2cf;
+  cursor: pointer;
+  transition: border-color 220ms ease, color 220ms ease, background-color 220ms ease;
+}
+
+.hero-poster.hero-theme--cyanotype .cyanotype-backend-pill:hover {
+  border-color: #b5dbf0;
+  color: #f0eef1;
+  background: rgba(30, 67, 96, 0.38);
+}
+
+.hero-poster.hero-theme--cyanotype .cyanotype-backend-pill:focus-visible,
+.hero-poster.hero-theme--cyanotype .hero-cyanotype-handle:focus-visible,
+.hero-poster.hero-theme--cyanotype .hero-contact-btn:focus-visible,
+.hero-poster.hero-theme--cyanotype .hero-scroll-cue:focus-visible {
+  outline: 2px solid #b5dbf0;
+  outline-offset: 4px;
+}
+
+.hero-poster.hero-theme--cyanotype .hero-scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-family: var(--font-mono, 'Azeret Mono', ui-monospace, monospace);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #c8dce6;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.hero-poster.hero-theme--cyanotype .hero-scroll-cue:hover {
+  color: #f0eef1;
+}
+
+/* ── Tablet & Mobile Responsive Safeguards (390×844 crisp, 0 overflow!) ── */
+@media (max-width: 768px) {
+  .hero-poster.hero-theme--cyanotype {
+    cursor: default;
+  }
+
+  .cyanotype-loupe-hud {
+    display: none;
+  }
+
+  .hero-poster.hero-theme--cyanotype .hero-cyanotype-stage {
+    padding-top: calc(56px + 1rem);
+    padding-bottom: 1.45rem;
+  }
+
+  .hero-poster.hero-theme--cyanotype .hero-cyanotype-top {
+    font-size: 0.56rem;
+    letter-spacing: 0.1em;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+
+  .hero-poster.hero-theme--cyanotype .hero-cyanotype-center {
+    padding-bottom: 0.85rem;
+  }
+
+  .hero-poster.hero-theme--cyanotype .hero-cyanotype-lockup {
+    width: 100%;
+    align-items: center;
+  }
+
+  .hero-poster.hero-theme--cyanotype .hero-cyanotype-name {
+    gap: 0.45rem;
+  }
+
+  .hero-poster.hero-theme--cyanotype .hero-cyanotype-name .hero-morph-label {
+    font-size: clamp(0.88rem, 3.8vw, 1.15rem);
+    margin-bottom: 0.18em;
+  }
+
+  .hero-poster.hero-theme--cyanotype .hero-cyanotype-name .hero-name-solid {
+    font-size: clamp(2.65rem, 13.8vw, 4.4rem);
+    line-height: 0.88;
+  }
+
+  .hero-poster.hero-theme--cyanotype .hero-cyanotype-sub {
+    align-self: flex-end;
+    padding-left: 0;
+    margin-top: 0.08rem;
+    margin-right: clamp(0.25rem, 2.5vw, 1.25rem);
+  }
+
+  .hero-poster.hero-theme--cyanotype .hero-cyanotype-handle {
+    font-size: clamp(2.05rem, 10.8vw, 3.5rem);
+  }
+
+  .hero-poster.hero-theme--cyanotype .cyanotype-bottom-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+    margin-top: 1rem;
+  }
+
+  .hero-poster.hero-theme--cyanotype .hero-contact {
+    background: rgba(17, 19, 21, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 0.42rem 0.78rem;
+    border-radius: 999px;
+    border: 1px solid rgba(196, 224, 240, 0.30);
+  }
+
+  .hero-poster.hero-theme--cyanotype .hero-contact-addr {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .hero-poster.hero-theme--cyanotype .hero-telemetry {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero-poster.hero-theme--cyanotype .hero-cyanotype-name {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.14rem;
+  }
+
+  .hero-poster.hero-theme--cyanotype .hero-cyanotype-name .hero-morph-label {
+    margin-bottom: 0;
+  }
+
+  .hero-poster.hero-theme--cyanotype .hero-cyanotype-lockup {
+    align-items: flex-start;
+    padding-inline: 0.2rem;
+  }
+}
+
+/* ── Reduced Motion Safety ── */
+@media (prefers-reduced-motion: reduce) {
+  .hero-poster.hero-theme--cyanotype .hero-cyanotype-handle .hero-uwu-seg,
+  .hero-poster.hero-theme--cyanotype .cyanotype-backend-pill,
+  .hero-poster.hero-theme--cyanotype .hero-contact-addr {
+    transition: none;
+  }
+}

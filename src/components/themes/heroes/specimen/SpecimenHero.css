@@ -1,0 +1,785 @@
+/* ══════════════════════════════════════════════════════════════
+   Rose Specimen — Y2K Acid Entomology Archival Plate
+   Matches reference.png & DESIGN_GUIDELINES.md (WCAG AA+ >= 4.5:1)
+   ══════════════════════════════════════════════════════════════ */
+
+.hero-theme--specimen {
+  --spec-void: #050204;
+  --spec-rose: #cb5970;
+  --spec-rose-mid: #d66a80;
+  --spec-blush: #f5b1be;
+  --spec-blush-soft: #e8a0b2;
+  --spec-plum-deep: #4e2148;
+  --spec-ink: #f2dce2;
+  --spec-callout: #ecd2d9;
+  --spec-bio: #dfcad1;
+  --spec-muted: #c29da8;
+  --spec-border: rgba(186, 88, 110, 0.56);
+  --spec-grid: rgba(186, 88, 110, 0.22);
+  --spec-font-display: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
+  --spec-font-serif: 'Cormorant Garamond', Georgia, serif;
+  --spec-font-mono: 'Azeret Mono', ui-monospace, SFMono-Regular, monospace;
+
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--spec-void);
+  color: var(--spec-ink);
+  isolation: isolate;
+}
+
+/* ── Full-bleed WebGPU / WebGL2 / Canvas2D Shader Layer ── */
+.hero-theme--specimen .specimen-canvas-host {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--spec-void);
+}
+
+.hero-theme--specimen .specimen-canvas-host canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ── Floating Optical Loupe Reticle Overlay (synced in rAF) ── */
+.hero-theme--specimen .specimen-loupe-reticle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform, opacity;
+  opacity: 0;
+}
+
+.hero-theme--specimen .specimen-reticle-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ── Outer 1px Rounded Technical Frame & Registration Hairlines ── */
+.hero-theme--specimen .specimen-frame {
+  position: absolute;
+  inset: clamp(60px, 7.6vh, 72px) clamp(14px, 2.2vw, 32px) clamp(50px, 6.6vh, 60px);
+  z-index: 1;
+  border: 1px solid var(--spec-border);
+  border-radius: 20px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-theme--specimen .specimen-grid-v,
+.hero-theme--specimen .specimen-grid-h {
+  position: absolute;
+  background: var(--spec-grid);
+  pointer-events: none;
+}
+
+.hero-theme--specimen .specimen-grid-v {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.hero-theme--specimen .specimen-grid-v1 {
+  left: 22.8%;
+}
+
+.hero-theme--specimen .specimen-grid-v2 {
+  left: 50%;
+}
+
+.hero-theme--specimen .specimen-grid-v3 {
+  left: 71.5%;
+}
+
+.hero-theme--specimen .specimen-grid-h {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.hero-theme--specimen .specimen-grid-h1 {
+  top: 31%;
+}
+
+.hero-theme--specimen .specimen-grid-h2 {
+  top: 63.5%;
+}
+
+.hero-theme--specimen .specimen-corner-star {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  fill: #b85c72;
+  opacity: 0.92;
+  transition: transform 480ms cubic-bezier(0.34, 1.56, 0.64, 1), fill 260ms ease;
+}
+
+.hero-theme--specimen .specimen-corner-star--tl {
+  top: 14px;
+  left: 14px;
+}
+
+.hero-theme--specimen .specimen-corner-star--tr {
+  top: 14px;
+  right: 14px;
+}
+
+.hero-theme--specimen .specimen-corner-star--bl {
+  bottom: 14px;
+  left: 14px;
+}
+
+.hero-theme--specimen .specimen-corner-star--br {
+  bottom: 14px;
+  right: 14px;
+}
+
+.hero-theme--specimen.is-uwu-hover .specimen-corner-star {
+  transform: rotate(45deg) scale(1.12);
+  fill: var(--spec-blush);
+}
+
+/* ── Interactive Orthogonal SVG Leader Lines & Italic Callouts ── */
+.hero-theme--specimen .specimen-callouts-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.hero-theme--specimen .specimen-callout {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.hero-theme--specimen .specimen-leader-line {
+  stroke: rgba(235, 198, 210, 0.72);
+  stroke-width: 1;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  transition: stroke 220ms ease, stroke-width 220ms ease;
+}
+
+.hero-theme--specimen .specimen-leader-dot {
+  fill: #f6e4ea;
+  stroke: #050204;
+  stroke-width: 0.75;
+  transition: fill 220ms ease, r 220ms ease;
+}
+
+.hero-theme--specimen .specimen-leader-halo {
+  stroke: rgba(245, 177, 190, 0.7);
+  stroke-width: 1;
+  animation: specDotPulse 1.4s ease-out infinite;
+}
+
+.hero-theme--specimen .specimen-callout-label {
+  font-family: var(--spec-font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1rem, 1.38vw, 1.35rem);
+  fill: var(--spec-callout);
+  letter-spacing: 0.012em;
+  text-shadow: 0 2px 10px rgba(5, 2, 4, 0.92);
+  transition: fill 220ms ease;
+  user-select: none;
+}
+
+.hero-theme--specimen .specimen-callout.is-active .specimen-leader-line,
+.hero-theme--specimen .specimen-callout:hover .specimen-leader-line {
+  stroke: var(--spec-blush);
+  stroke-width: 1.5;
+}
+
+.hero-theme--specimen .specimen-callout.is-active .specimen-leader-dot,
+.hero-theme--specimen .specimen-callout:hover .specimen-leader-dot {
+  fill: var(--spec-blush);
+}
+
+.hero-theme--specimen .specimen-callout.is-active .specimen-callout-label,
+.hero-theme--specimen .specimen-callout:hover .specimen-callout-label {
+  fill: #fff2f6;
+}
+
+@keyframes specDotPulse {
+  0% {
+    opacity: 0.85;
+    transform-origin: center;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ── Main Foreground Poster Stage (Zero transforms on morph ancestors!) ── */
+.hero-theme--specimen .specimen-stage {
+  position: relative;
+  z-index: 4;
+  height: 100%;
+  width: 100%;
+  padding: calc(clamp(60px, 7.6vh, 72px) + clamp(1.1rem, 3.2vh, 2.6rem))
+    clamp(2rem, 5.2vw, 4.8rem)
+    clamp(4.4rem, 8.5vh, 5.8rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  pointer-events: none;
+}
+
+.hero-theme--specimen .specimen-top-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: clamp(0.75rem, 2.4vw, 2.5rem);
+  width: 100%;
+}
+
+/* ── Monumental Dual Fraunces Wordmark (matches horizon poster dominance!) ── */
+.hero-theme--specimen .specimen-wordmark-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.hero-theme--specimen .specimen-name-row {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(0.35rem, 1vw, 0.9rem);
+}
+
+.hero-theme--specimen .specimen-prefix-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.25rem, 0.7vh, 0.65rem);
+  padding-top: clamp(0.25rem, 0.8vw, 0.65rem);
+  flex-shrink: 0;
+}
+
+.hero-theme--specimen .specimen-me-label {
+  font-family: var(--spec-font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.15rem, 2.3vw, 2.05rem);
+  line-height: 1;
+  color: #f3cdd6;
+  letter-spacing: 0.015em;
+}
+
+.hero-theme--specimen .specimen-title-star {
+  width: clamp(2.2rem, 4.6vw, 4.1rem);
+  height: clamp(2.2rem, 4.6vw, 4.1rem);
+  transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 260ms ease;
+}
+
+.hero-theme--specimen.is-uwu-hover .specimen-title-star {
+  transform: rotate(-45deg) scale(1.1);
+  filter: drop-shadow(0 0 14px rgba(245, 177, 190, 0.52));
+}
+
+/* Monumental Swapnil — Fraunces Black Soft/Wonk!
+   IMPORTANT: keep computed color solid non-transparent (#d86e84) so PreloaderMorph
+   reads an exact rose endColor; vertical gradient layered via background-clip:text. */
+.hero-theme--specimen .specimen-name-solid {
+  margin: 0;
+  font-family: var(--spec-font-display);
+  font-weight: 900;
+  font-variation-settings: 'opsz' 144, 'SOFT' 80, 'WONK' 1;
+  font-size: clamp(2.9rem, 11.4vw, 9.8rem);
+  line-height: 0.84;
+  letter-spacing: -0.042em;
+  white-space: nowrap;
+  color: #d86e84;
+}
+
+.hero-theme--specimen .specimen-name-swa,
+.hero-theme--specimen .specimen-name-pnil {
+  display: inline-block;
+  color: #d86e84;
+  background-image: linear-gradient(180deg, #f8bac6 6%, #e37e92 44%, #bf4e66 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Monumental suwupnil — indented harmoniously under Swapnil */
+.hero-theme--specimen .specimen-handle-row {
+  margin-top: -0.02em;
+  padding-left: clamp(0rem, 4.6vw, 4.2rem);
+}
+
+.hero-theme--specimen .specimen-handle-btn {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--spec-font-display);
+  font-weight: 850;
+  font-variation-settings: 'opsz' 144, 'SOFT' 95, 'WONK' 1;
+  font-size: clamp(2.45rem, 9.8vw, 8.5rem);
+  line-height: 0.88;
+  letter-spacing: -0.036em;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+  color: #d6687e;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+.hero-theme--specimen .specimen-handle-prefix {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.hero-theme--specimen .specimen-handle-prefix > span:first-child,
+.hero-theme--specimen .specimen-handle-pnil {
+  display: inline-block;
+  color: #d6687e;
+  background-image: linear-gradient(180deg, #f3abb8 6%, #d96980 48%, #a93d56 98%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-theme--specimen .specimen-uwu-seg {
+  display: inline-block;
+  font-style: italic;
+  font-weight: 700;
+  font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
+  padding-inline: 0.01em 0.03em;
+  color: #f8d2da;
+  background-image: linear-gradient(180deg, #fff0f4 0%, #f7b8c6 62%, #e6869b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 260ms ease;
+}
+
+.hero-theme--specimen .specimen-handle-btn:hover .specimen-uwu-seg {
+  transform: scaleX(1.12) scaleY(0.9) translateY(-3px);
+  filter: drop-shadow(0 0 18px rgba(245, 177, 190, 0.55));
+}
+
+/* ── Upper-Right Stepped Checkerboard Ribbon & Bold NE Arrow ── */
+.hero-theme--specimen .specimen-acid-ribbon {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.45rem, 1.1vw, 0.95rem);
+  padding-top: clamp(0.4rem, 1.8vh, 1.35rem);
+  flex-shrink: 0;
+}
+
+.hero-theme--specimen .specimen-checker-svg {
+  width: clamp(92px, 12.6vw, 184px);
+  height: auto;
+  fill: #bd4d68;
+}
+
+.hero-theme--specimen .specimen-ne-arrow {
+  width: clamp(28px, 3.8vw, 54px);
+  height: auto;
+  stroke: #bd4d68;
+}
+
+/* ── Mid Row: Editorial Bio Column (left) & Dorsal 4mm × 5mm Slide (right) ── */
+.hero-theme--specimen .specimen-mid-grid {
+  margin-top: clamp(0.8rem, 2.2vh, 1.85rem);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+  width: 100%;
+}
+
+.hero-theme--specimen .specimen-bio {
+  margin: 0;
+  padding-top: clamp(0.3rem, 3.2vh, 2.6rem);
+  max-width: 24ch;
+  font-family: var(--spec-font-serif);
+  font-weight: 500;
+  font-size: clamp(0.98rem, 1.32vw, 1.24rem);
+  line-height: 1.34;
+  letter-spacing: 0.008em;
+  color: var(--spec-bio);
+  text-shadow: 0 2px 12px rgba(5, 2, 4, 0.85);
+}
+
+/* Right Dorsal Specimen Slide Frame (GPU shader draws beetle & mm grid directly inside!) */
+.hero-theme--specimen .specimen-dorsal-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-right: clamp(1rem, 1.8vw, 1.7rem);
+  margin-top: clamp(-2.8rem, -4.6vh, -1.2rem);
+  flex-shrink: 0;
+  perspective: 800px;
+}
+
+.hero-theme--specimen .specimen-dorsal-frame {
+  position: relative;
+  width: clamp(176px, 21.5vw, 312px);
+  aspect-ratio: 5 / 4;
+  border: 1px solid rgba(196, 98, 120, 0.56);
+  border-radius: 18px;
+  box-shadow: inset 0 0 24px rgba(168, 66, 84, 0.14);
+  transform: rotateX(calc(var(--hero-scroll, 0) * 14deg));
+  transform-origin: center bottom;
+}
+
+.hero-theme--specimen .specimen-dorsal-note {
+  position: absolute;
+  top: 9px;
+  left: 12px;
+  right: 12px;
+  font-family: var(--spec-font-serif);
+  font-style: italic;
+  font-size: 0.82rem;
+  color: var(--spec-blush);
+  text-shadow: 0 1px 8px rgba(5, 2, 4, 0.96);
+  letter-spacing: 0.015em;
+  pointer-events: none;
+  animation: specNoteFade 220ms ease;
+}
+
+@keyframes specNoteFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.hero-theme--specimen .specimen-scale-4mm {
+  position: absolute;
+  right: -4px;
+  top: 40%;
+  transform: rotate(-90deg) translateY(-50%);
+  transform-origin: center;
+  font-family: var(--spec-font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(0.86rem, 1.15vw, 1.12rem);
+  color: var(--spec-callout);
+  letter-spacing: 0.04em;
+}
+
+.hero-theme--specimen .specimen-scale-5mm {
+  margin-top: 6px;
+  margin-right: 12%;
+  font-family: var(--spec-font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(0.86rem, 1.15vw, 1.12rem);
+  color: var(--spec-callout);
+  letter-spacing: 0.04em;
+}
+
+/* ── Bottom Telemetry Bar (matches reference.png) ── */
+.hero-theme--specimen .specimen-bottom-bar {
+  position: absolute;
+  left: clamp(18px, 2.8vw, 44px);
+  right: clamp(18px, 2.8vw, 44px);
+  bottom: clamp(10px, 1.8vh, 18px);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  pointer-events: auto;
+}
+
+.hero-theme--specimen .specimen-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.hero-theme--specimen .specimen-contact-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.42rem;
+  font-family: var(--spec-font-mono);
+  font-size: clamp(0.68rem, 0.92vw, 0.82rem);
+  letter-spacing: 0.02em;
+  color: var(--spec-ink);
+  cursor: pointer;
+}
+
+.hero-theme--specimen .specimen-contact-prefix {
+  color: var(--spec-muted);
+}
+
+.hero-theme--specimen .specimen-contact-addr {
+  display: inline-flex;
+  align-items: baseline;
+  font-weight: 500;
+}
+
+.hero-theme--specimen .specimen-contact-sw {
+  color: var(--spec-blush);
+}
+
+.hero-theme--specimen .specimen-contact-domain {
+  color: var(--spec-ink);
+}
+
+.hero-theme--specimen .specimen-contact-status {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  margin-left: 0.2rem;
+  color: var(--spec-blush-soft);
+  opacity: 0.82;
+}
+
+.hero-theme--specimen .specimen-contact-mailto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: var(--spec-muted);
+  transition: color 180ms ease, transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hero-theme--specimen .specimen-contact-mailto:hover {
+  color: var(--spec-blush);
+  transform: translate(1px, -1px);
+}
+
+.hero-theme--specimen .specimen-telemetry {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hero-theme--specimen .specimen-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid rgba(186, 88, 110, 0.42);
+  background: rgba(14, 6, 10, 0.74);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: var(--spec-font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--spec-ink);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 200ms ease, color 200ms ease, background 200ms ease;
+}
+
+.hero-theme--specimen .specimen-chip:hover {
+  border-color: var(--spec-blush);
+  color: #fff2f6;
+  background: rgba(34, 12, 22, 0.86);
+}
+
+.hero-theme--specimen .specimen-zoom-icon {
+  color: var(--spec-blush);
+  font-size: 0.76rem;
+  line-height: 1;
+}
+
+.hero-theme--specimen .specimen-chip--backend {
+  color: var(--spec-muted);
+}
+
+.hero-theme--specimen .specimen-chip--jadu {
+  border-color: rgba(245, 177, 190, 0.65);
+  color: var(--spec-blush);
+}
+
+/* ── Tablet / Narrow Desktop Polish ── */
+@media (max-width: 1080px) {
+  .hero-theme--specimen .specimen-checker-svg {
+    width: clamp(72px, 11vw, 120px);
+  }
+  .hero-theme--specimen .specimen-ne-arrow {
+    width: clamp(22px, 3vw, 34px);
+  }
+  .hero-theme--specimen .specimen-dorsal-frame {
+    width: clamp(148px, 22vw, 220px);
+  }
+  .hero-theme--specimen .specimen-handle-row {
+    padding-left: clamp(0rem, 2.2vw, 1.8rem);
+  }
+}
+
+/* ── Mobile 390×844 — Spotless, Zero Overflow, Uncluttered ── */
+@media (max-width: 767px) {
+  .hero-theme--specimen .specimen-frame {
+    inset: 58px 8px 48px 8px;
+    border-radius: 16px;
+  }
+
+  .hero-theme--specimen .specimen-corner-star {
+    width: 16px;
+    height: 16px;
+  }
+
+  .hero-theme--specimen .specimen-corner-star--tl { top: 9px; left: 9px; }
+  .hero-theme--specimen .specimen-corner-star--tr { top: 9px; right: 9px; }
+  .hero-theme--specimen .specimen-corner-star--bl { bottom: 9px; left: 9px; }
+  .hero-theme--specimen .specimen-corner-star--br { bottom: 9px; right: 9px; }
+
+  .hero-theme--specimen .specimen-grid-v1 { left: 16%; }
+  .hero-theme--specimen .specimen-grid-v2 { left: 50%; }
+  .hero-theme--specimen .specimen-grid-v3 { left: 84%; }
+
+  .hero-theme--specimen .specimen-stage {
+    padding: 82px 24px 64px 24px;
+  }
+
+  .hero-theme--specimen .specimen-top-grid {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+
+  .hero-theme--specimen .specimen-acid-ribbon {
+    display: flex;
+    position: absolute;
+    top: 120px;
+    right: 22px;
+    padding-top: 0;
+  }
+
+  .hero-theme--specimen .specimen-checker-svg {
+    width: 58px;
+  }
+
+  .hero-theme--specimen .specimen-ne-arrow {
+    display: none;
+  }
+
+  .hero-theme--specimen .specimen-prefix-col {
+    padding-top: 0.1rem;
+    gap: 0.18rem;
+  }
+
+  .hero-theme--specimen .specimen-me-label {
+    font-size: 0.96rem;
+  }
+
+  .hero-theme--specimen .specimen-title-star {
+    width: 1.85rem;
+    height: 1.85rem;
+  }
+
+  .hero-theme--specimen .specimen-name-solid {
+    font-size: clamp(2.45rem, 12.8vw, 4.1rem) !important;
+    line-height: 0.86;
+  }
+
+  .hero-theme--specimen .specimen-handle-row {
+    padding-left: 0.25rem;
+    margin-top: 0.04em;
+  }
+
+  .hero-theme--specimen .specimen-handle-btn {
+    font-size: clamp(2.1rem, 11.4vw, 3.6rem) !important;
+    line-height: 0.9;
+  }
+
+  .hero-theme--specimen .specimen-mid-grid {
+    margin-top: 1.15rem;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .hero-theme--specimen .specimen-bio {
+    padding-top: 0.25rem;
+    font-size: 0.92rem;
+    line-height: 1.32;
+    max-width: 19ch;
+  }
+
+  .hero-theme--specimen .specimen-dorsal-wrap {
+    margin-top: 0.15rem;
+    padding-right: 16px;
+  }
+
+  .hero-theme--specimen .specimen-dorsal-frame {
+    width: 132px;
+    border-radius: 12px;
+  }
+
+  .hero-theme--specimen .specimen-scale-4mm,
+  .hero-theme--specimen .specimen-scale-5mm {
+    font-size: 0.76rem;
+  }
+
+  .hero-theme--specimen .specimen-callout-label {
+    font-size: 0.82rem;
+  }
+
+  .hero-theme--specimen .specimen-bottom-bar {
+    left: 8px;
+    right: 8px;
+    bottom: 0;
+    padding: 16px 10px 10px 10px;
+    background: linear-gradient(
+      180deg,
+      rgba(5, 2, 4, 0) 0%,
+      rgba(5, 2, 4, 0.86) 42%,
+      rgba(5, 2, 4, 0.96) 100%
+    );
+  }
+
+  .hero-theme--specimen .specimen-contact-btn {
+    font-size: 0.66rem;
+  }
+
+  .hero-theme--specimen .specimen-chip--zoom,
+  .hero-theme--specimen .specimen-chip--backend {
+    display: none;
+  }
+
+  .hero-theme--specimen .specimen-chip--scroll {
+    padding: 0.3rem 0.62rem;
+    font-size: 0.62rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .hero-theme--specimen .specimen-name-solid {
+    font-size: 2.38rem !important;
+  }
+  .hero-theme--specimen .specimen-handle-btn {
+    font-size: 2.12rem !important;
+  }
+  .hero-theme--specimen .specimen-dorsal-frame {
+    width: 118px;
+  }
+  .hero-theme--specimen .specimen-bio {
+    font-size: 0.86rem;
+  }
+}
+
+/* ── Reduced Motion Discipline ── */
+@media (prefers-reduced-motion: reduce) {
+  .hero-theme--specimen .specimen-corner-star,
+  .hero-theme--specimen .specimen-title-star,
+  .hero-theme--specimen .specimen-uwu-seg,
+  .hero-theme--specimen .specimen-leader-halo {
+    transition: none !important;
+    animation: none !important;
+  }
+}
