@@ -30,7 +30,7 @@
 .hero-uwu-seg {
   display: inline-block;
   color: var(--orchid-soft);
-  transition: transform 320ms var(--ease-spring), color 220ms ease;
+  transition: transform 320ms var(--ease-spring), color 220ms ease, filter 220ms ease;
 }
 
 .hero-handle-morph:hover .hero-uwu-seg {
@@ -385,9 +385,6 @@
 }
 
 .hero-name-halftone:hover .hero-uwu-seg {
-  color: var(--orchid-soft);
-  -webkit-text-fill-color: var(--orchid-soft);
-  background-image: none;
   filter: drop-shadow(0 2px 8px rgba(235, 147, 186, 0.62));
 }
 
