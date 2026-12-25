@@ -1,12 +1,7 @@
 /* Blood Rewrites — asymmetric architectural split duo */
 
 .blood-band {
-  background: linear-gradient(
-    180deg,
-    rgba(6, 3, 7, 0.9) 0%,
-    rgba(10, 4, 9, 0.96) 50%,
-    rgba(6, 3, 7, 0.95) 100%
-  );
+  background: var(--band-blood);
 }
 
 .blood-header {
@@ -49,7 +44,7 @@
 
 .blood-inline-link {
   color: var(--ink-light);
-  border-bottom: 1px solid rgba(217, 65, 98, 0.55);
+  border-bottom: 1px solid color-mix(in srgb, var(--blood-accent) 55%, transparent);
   transition: color 200ms var(--ease-cinema), border-color 200ms var(--ease-cinema);
 }
 
@@ -183,8 +178,8 @@
 /* Interactive Blood-Tank Treemap Preview for `bld` */
 .treemap-frame {
   position: relative;
-  background: #090306;
-  border-top: 1px solid rgba(217, 65, 98, 0.42);
+  background: var(--bg-surface);
+  border-top: 1px solid color-mix(in srgb, var(--blood-accent) 42%, transparent);
   border-bottom: 1px solid var(--hairline);
   padding: 0.7rem;
 }
@@ -205,8 +200,8 @@
   justify-content: space-between;
   padding: 0.5rem 0.6rem;
   text-align: left;
-  background: #230913;
-  border: 1px solid rgba(244, 236, 228, 0.07);
+  background: var(--bg-surface-hover);
+  border: 1px solid var(--hairline);
   transition: transform 240ms var(--ease-expo), border-color 200ms ease, filter 200ms ease;
 }
 
@@ -234,7 +229,7 @@
 .tm-cell:hover,
 .tm-cell:focus-visible,
 .tm-cell[data-active='true'] {
-  border-color: rgba(244, 236, 228, 0.52);
+  border-color: var(--hairline-strong);
   filter: brightness(1.16);
   z-index: 2;
 }
@@ -280,7 +275,7 @@
 
 .tm-label {
   font-size: 0.68rem;
-  color: rgba(244, 236, 228, 0.92);
+  color: var(--ink-light);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -288,7 +283,7 @@
 
 .tm-size {
   font-size: 0.64rem;
-  color: rgba(244, 236, 228, 0.68);
+  color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -314,8 +309,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: #070408;
-  border-top: 1px solid rgba(217, 65, 98, 0.42);
+  background: var(--bg-surface);
+  border-top: 1px solid color-mix(in srgb, var(--blood-accent) 42%, transparent);
   border-bottom: 1px solid var(--hairline);
   padding: 0.7rem 0.9rem;
   min-height: 249px;
@@ -327,7 +322,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding-bottom: 0.55rem;
-  border-bottom: 1px solid rgba(244, 236, 228, 0.08);
+  border-bottom: 1px solid var(--hairline);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   color: var(--ink-dim);
@@ -386,7 +381,7 @@
 }
 
 .tree-glyph {
-  color: rgba(217, 65, 98, 0.62);
+  color: color-mix(in srgb, var(--blood-accent) 68%, transparent);
 }
 
 .tree-dir {
@@ -410,7 +405,7 @@
 .tree-summary {
   padding-top: 0.55rem;
   margin-top: 0.4rem;
-  border-top: 1px solid rgba(244, 236, 228, 0.06);
+  border-top: 1px solid var(--hairline);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   color: var(--ink-muted);
@@ -494,7 +489,7 @@
 .blood-bench-track {
   position: relative;
   height: 4px;
-  background: rgba(244, 236, 228, 0.09);
+  background: var(--hairline);
   overflow: hidden;
 }
 
@@ -574,8 +569,8 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.42rem 0.7rem;
-  background: #12080d;
-  border: 1px solid rgba(217, 65, 98, 0.35);
+  background: var(--bg-surface);
+  border: 1px solid color-mix(in srgb, var(--blood-accent) 35%, transparent);
   color: var(--ink-light);
   font-family: var(--font-mono);
   font-size: 0.71rem;
@@ -585,7 +580,7 @@
 
 .brew-chip:hover {
   border-color: var(--blood-accent);
-  background: #1c0c13;
+  background: var(--bg-surface-hover);
 }
 
 .brew-chip[data-copied='true'] {
@@ -605,7 +600,7 @@
   align-items: center;
   gap: 1rem 1.5rem;
   padding-block: 1.45rem;
-  border-bottom: 1px dashed rgba(217, 65, 98, 0.32);
+  border-bottom: 1px dashed color-mix(in srgb, var(--blood-accent) 36%, transparent);
 }
 
 .blood-soon-index {

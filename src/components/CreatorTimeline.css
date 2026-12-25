@@ -1,12 +1,7 @@
 /* Creator Timeline — DaVinci Resolve-inspired Color Suite band */
 
 .creator-band {
-  background: linear-gradient(
-    180deg,
-    #090706 0%,
-    #0c0907 52%,
-    #070506 100%
-  );
+  background: var(--band-creator);
 }
 
 .creator-header {
@@ -40,7 +35,7 @@
 .resolve-deck {
   position: relative;
   border-bottom: 1px solid var(--hairline);
-  background: #080605;
+  background: var(--band-creator-deck);
   padding-block: 1.35rem 1.6rem;
 }
 
@@ -89,18 +84,18 @@
 /* Tracks + Playhead Grid */
 .resolve-stage {
   position: relative;
-  border-top: 1px solid rgba(244, 236, 228, 0.14);
+  border-top: 1px solid var(--hairline);
   overflow: hidden;
 }
 
 .resolve-ruler {
   display: grid;
   grid-template-columns: 112px minmax(0, 1fr);
-  border-bottom: 1px solid rgba(244, 236, 228, 0.1);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .resolve-ruler-pad {
-  border-right: 1px solid rgba(244, 236, 228, 0.1);
+  border-right: 1px solid var(--hairline);
 }
 
 .resolve-ticks {
@@ -122,7 +117,7 @@
   display: grid;
   grid-template-columns: 112px minmax(0, 1fr);
   min-height: 44px;
-  border-bottom: 1px solid rgba(244, 236, 228, 0.07);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .resolve-track:last-child {
@@ -137,8 +132,8 @@
   font-size: 0.66rem;
   letter-spacing: 0.04em;
   color: var(--ink-muted);
-  border-right: 1px solid rgba(244, 236, 228, 0.1);
-  background: rgba(244, 236, 228, 0.015);
+  border-right: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--ink-light) 3%, transparent);
   white-space: nowrap;
 }
 
@@ -167,17 +162,17 @@
 
 .resolve-clip--v1 {
   color: var(--solar-light);
-  background: rgba(242, 153, 69, 0.13);
+  background: color-mix(in srgb, var(--solar) 14%, transparent);
 }
 
 .resolve-clip--v2 {
   color: var(--orchid-soft);
-  background: rgba(201, 81, 134, 0.14);
+  background: color-mix(in srgb, var(--orchid) 15%, transparent);
 }
 
 .resolve-clip--v3 {
-  color: #b7ccff;
-  background: rgba(155, 184, 255, 0.13);
+  color: var(--ink-light);
+  background: color-mix(in srgb, var(--ink-muted) 18%, transparent);
 }
 
 .resolve-audio-lane {
@@ -194,7 +189,7 @@
 .resolve-wave-bar {
   flex: 1 1 0;
   min-width: 2px;
-  background: rgba(244, 236, 228, 0.22);
+  background: color-mix(in srgb, var(--ink-light) 22%, transparent);
   border-radius: 1px;
 }
 
@@ -308,7 +303,7 @@
   align-items: center;
   gap: 0.45rem;
   padding: 0.7rem 1.05rem;
-  border: 1px solid rgba(242, 153, 69, 0.44);
+  border: 1px solid color-mix(in srgb, var(--solar) 46%, transparent);
   font-family: var(--font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.03em;

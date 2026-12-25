@@ -1,7 +1,7 @@
 /* Selected Projects — editorial flagships + museum index */
 
 .projects-band {
-  background: rgba(6, 3, 7, 0.96);
+  background: var(--band-projects);
 }
 
 .projects-header {
@@ -209,8 +209,8 @@
 .mcp-surface {
   min-width: 0;
   max-width: 100%;
-  background: #0b0a10;
-  border-top: 1px solid rgba(242, 153, 69, 0.42);
+  background: var(--bg-surface);
+  border-top: 1px solid color-mix(in srgb, var(--solar) 42%, transparent);
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -237,7 +237,7 @@
   letter-spacing: 0.02em;
   color: var(--ink-dim);
   white-space: nowrap;
-  border-right: 1px solid rgba(244, 236, 228, 0.08);
+  border-right: 1px solid var(--hairline);
   transition: color 180ms ease, background-color 180ms ease;
 }
 
@@ -247,12 +247,12 @@
 
 .mcp-tab:hover {
   color: var(--ink-light);
-  background: rgba(244, 236, 228, 0.03);
+  background: color-mix(in srgb, var(--ink-light) 4%, transparent);
 }
 
 .mcp-tab[aria-selected='true'] {
   color: var(--solar-light);
-  background: rgba(242, 153, 69, 0.06);
+  background: color-mix(in srgb, var(--solar) 8%, transparent);
 }
 
 .mcp-tab[aria-selected='true']::after {
@@ -282,7 +282,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding-bottom: 0.65rem;
-  border-bottom: 1px solid rgba(244, 236, 228, 0.08);
+  border-bottom: 1px solid var(--hairline);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   color: var(--ink-dim);
@@ -324,8 +324,8 @@
   font-family: var(--font-mono);
   font-size: 0.76rem;
   color: var(--ink-light);
-  background: #13111a;
-  border: 1px solid rgba(244, 236, 228, 0.14);
+  background: var(--bg-surface-hover);
+  border: 1px solid var(--hairline);
   padding: 0.48rem 0.65rem;
 }
 
@@ -354,14 +354,14 @@
 
 .mcp-seg[data-active='true'] {
   border-color: var(--solar);
-  background: rgba(242, 153, 69, 0.12);
+  background: color-mix(in srgb, var(--solar) 12%, transparent);
   color: var(--solar-light);
 }
 
 .mcp-json {
   max-width: 100%;
   min-width: 0;
-  background: #07050a;
+  background: var(--bg-deep);
   border-left: 2px solid var(--solar);
   padding: 0.72rem 0.85rem;
   font-family: var(--font-mono);
@@ -383,7 +383,7 @@
 /* Components V2 Preview */
 .v2-card {
   border-left: 3px solid var(--orchid);
-  background: #12101a;
+  background: var(--bg-surface);
   padding: 0.95rem 1.05rem;
   display: flex;
   flex-direction: column;
@@ -417,7 +417,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
   padding-top: 0.55rem;
-  border-top: 1px solid rgba(244, 236, 228, 0.08);
+  border-top: 1px solid var(--hairline);
   font-family: var(--font-mono);
   font-size: 0.69rem;
 }
@@ -438,7 +438,7 @@
 /* Approval Gate Preview */
 .gate-box {
   border-left: 3px solid var(--blood-accent);
-  background: #140d12;
+  background: var(--bg-surface-hover);
   padding: 0.95rem 1.05rem;
   display: flex;
   flex-direction: column;
@@ -480,15 +480,15 @@
 .gate-btn--approve:hover,
 .gate-btn--approve[data-selected='true'] {
   border-color: var(--solar);
-  background: rgba(242, 153, 69, 0.16);
+  background: color-mix(in srgb, var(--solar) 16%, transparent);
   color: var(--solar-light);
 }
 
 .gate-btn--deny:hover,
 .gate-btn--deny[data-selected='true'] {
   border-color: var(--blood-accent);
-  background: rgba(217, 65, 98, 0.16);
-  color: #f8a7b8;
+  background: color-mix(in srgb, var(--blood-accent) 16%, transparent);
+  color: var(--orchid-soft);
 }
 
 /* Moonphase Visual Aperture */
@@ -592,7 +592,7 @@
 }
 
 .museum-row:hover {
-  background: rgba(244, 236, 228, 0.02);
+  background: color-mix(in srgb, var(--ink-light) 3%, transparent);
 }
 
 .museum-idx {
@@ -702,8 +702,8 @@
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--ink-light);
-  background: #140b16;
-  border: 1px solid rgba(242, 153, 69, 0.38);
+  background: var(--bg-surface);
+  border: 1px solid color-mix(in srgb, var(--solar) 38%, transparent);
   transition: transform 120ms var(--ease-spring), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
@@ -741,7 +741,7 @@
   font-family: var(--font-mono);
   font-size: 0.71rem;
   color: var(--ink-light);
-  background: #110b13;
+  background: var(--bg-surface-hover);
   border: 1px solid var(--hairline);
   transition: border-color 180ms ease, color 180ms ease;
 }
@@ -769,7 +769,7 @@
   color: var(--solar-light);
   letter-spacing: 0.03em;
   width: fit-content;
-  border-bottom: 1px solid rgba(242, 153, 69, 0.36);
+  border-bottom: 1px solid color-mix(in srgb, var(--solar) 36%, transparent);
   padding-bottom: 1px;
   transition: border-color 180ms ease, transform 200ms var(--ease-expo);
 }

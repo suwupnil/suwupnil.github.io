@@ -1,39 +1,67 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { ThemeConfig } from '../data/themes';
 import './PreloaderMorph.css';
 
 interface PreloaderMorphProps {
   runKey: number;
+  theme: ThemeConfig;
   onPhaseChange: (phase: 'loading' | 'splitting' | 'done') => void;
   onIntroProgress: (p: number) => void;
 }
 
-const LOAD_DURATION_MS = 2350;
-const SPLIT_DURATION_MS = 780;
+interface FlightSpec {
+  id: 'name' | 'email' | 'handle';
+  text: string;
+  startX: number;
+  startY: number;
+  startFontSize: number;
+  endX: number;
+  endY: number;
+  endFontSize: number;
+  endFontFamily: string;
+  endFontWeight: string;
+  endLetterSpacing: string;
+  endColor: string;
+  startColor: string;
+  curveX: number;
+  curveY: number;
+  delay: number;
+  duration: number;
+  strokeColor: string;
+}
+
+const LOAD_DURATION_MS = 2150;
+const MORPH_DURATION_MS = 1220;
 const REDUCED_HOLD_MS = 2000;
 const REDUCED_FADE_MS = 380;
 
 function easeLoadProgress(t: number): number {
   if (t <= 0) return 0;
   if (t >= 1) return 1;
-  // Cinematic curve with a tiny tension breath around 70%, then crisp lock to 100
-  if (t < 0.72) {
-    const n = t / 0.72;
-    return 0.76 * (1 - Math.pow(1 - n, 2.2));
+  if (t < 0.7) {
+    const n = t / 0.7;
+    return 0.78 * (1 - Math.pow(1 - n, 2.3));
   }
-  const n = (t - 0.72) / 0.28;
-  return 0.76 + 0.24 * (n * n * (3 - 2 * n));
+  const n = (t - 0.7) / 0.3;
+  return 0.78 + 0.22 * (n * n * (3 - 2 * n));
 }
 
 function easeOutExpo(t: number): number {
   return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
 }
 
-function easeInOutQuart(t: number): number {
-  return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function quadBezier(p0: number, p1: number, p2: number, t: number): number {
+  const mt = 1 - t;
+  return mt * mt * p0 + 2 * mt * t * p1 + t * t * p2;
 }
 
 export function PreloaderMorph({
   runKey,
+  theme,
   onPhaseChange,
   onIntroProgress,
 }: PreloaderMorphProps) {
@@ -41,13 +69,117 @@ export function PreloaderMorph({
   const [charge, setCharge] = useState(0);
   const [splitP, setSplitP] = useState(0);
   const [reducedMode, setReducedMode] = useState(false);
+  const [flights, setFlights] = useState<FlightSpec[]>([]);
 
+  const pnilRef = useRef<HTMLSpanElement>(null);
+  const fullWordRef = useRef<HTMLDivElement>(null);
   const onPhaseChangeRef = useRef(onPhaseChange);
   const onIntroProgressRef = useRef(onIntroProgress);
+  const themeRef = useRef(theme);
   onPhaseChangeRef.current = onPhaseChange;
   onIntroProgressRef.current = onIntroProgress;
+  themeRef.current = theme;
 
-  useEffect(() => {
+  const measureFlights = (): FlightSpec[] => {
+    const pnilEl = pnilRef.current;
+    const fullEl = fullWordRef.current;
+    if (!pnilEl || !fullEl) return [];
+
+    const pnilRect = pnilEl.getBoundingClientRect();
+    const fullRect = fullEl.getBoundingClientRect();
+    const preloaderStyle = getComputedStyle(pnilEl);
+    const startFs = parseFloat(preloaderStyle.fontSize) || 64;
+    const tVars = themeRef.current.vars;
+
+    const specs: FlightSpec[] = [];
+
+    const pushSpec = (
+      id: FlightSpec['id'],
+      selector: string,
+      text: string,
+      originRect: DOMRect,
+      curveX: number,
+      curveY: number,
+      delay: number,
+      duration: number,
+      startColor: string,
+      strokeColor: string
+    ) => {
+      const target = document.querySelector(selector) as HTMLElement | null;
+      if (!target) return;
+      const r = target.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return;
+      // Ignore off-screen mobile elements outside reasonable viewport bounds
+      if (r.bottom < -40 || r.top > window.innerHeight + 140) return;
+      const cs = getComputedStyle(target);
+      specs.push({
+        id,
+        text,
+        startX: originRect.left + originRect.width / 2,
+        startY: originRect.top + originRect.height / 2,
+        startFontSize: startFs,
+        endX: r.left + r.width / 2,
+        endY: r.top + r.height / 2,
+        endFontSize: parseFloat(cs.fontSize) || startFs * 0.6,
+        endFontFamily: cs.fontFamily,
+        endFontWeight: cs.fontWeight,
+        endLetterSpacing: cs.letterSpacing,
+        endColor: cs.color,
+        startColor,
+        curveX,
+        curveY,
+        delay,
+        duration,
+        strokeColor,
+      });
+    };
+
+    // 1. pnil -> me: Swa[pnil]
+    pushSpec(
+      'name',
+      '[data-morph-target="name-pnil"]',
+      'pnil',
+      pnilRect,
+      -55,
+      -70,
+      0.0,
+      0.72,
+      tVars['--preloader-accent'] || '#f29945',
+      tVars['--solar'] || '#f29945'
+    );
+
+    // 2. pnil.me -> contact: sw@[pnil.me]
+    pushSpec(
+      'email',
+      '[data-morph-target="email-pnilme"]',
+      'pnil.me',
+      fullRect,
+      65,
+      48,
+      0.1,
+      0.78,
+      tVars['--preloader-ink'] || '#f4ece4',
+      tVars['--solar-light'] || '#f8c47b'
+    );
+
+    // 3. pnil -> suwu[pnil]
+    pushSpec(
+      'handle',
+      '[data-morph-target="handle-pnil"]',
+      'pnil',
+      pnilRect,
+      -90,
+      78,
+      0.16,
+      0.8,
+      tVars['--preloader-accent-2'] || '#eb93ba',
+      tVars['--orchid-soft'] || '#eb93ba'
+    );
+
+    return specs;
+  };
+
+  useLayoutEffect(() => {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -55,10 +187,11 @@ export function PreloaderMorph({
     setPhase('loading');
     setCharge(0);
     setSplitP(0);
+    setFlights([]);
     onIntroProgressRef.current(0);
 
     const loadMs = prefersReduced ? REDUCED_HOLD_MS : LOAD_DURATION_MS;
-    const splitMs = prefersReduced ? REDUCED_FADE_MS : SPLIT_DURATION_MS;
+    const splitMs = prefersReduced ? REDUCED_FADE_MS : MORPH_DURATION_MS;
 
     let rafId = 0;
     let phaseSwitched = false;
@@ -71,7 +204,6 @@ export function PreloaderMorph({
         const raw = Math.min(1, elapsed / loadMs);
         const eased = prefersReduced ? raw : easeLoadProgress(raw);
         setCharge(eased);
-        // Subtle early shader awakening near the tail of loading
         if (eased > 0.85 && !prefersReduced) {
           onIntroProgressRef.current(((eased - 0.85) / 0.15) * 0.08);
         }
@@ -82,6 +214,9 @@ export function PreloaderMorph({
       if (!phaseSwitched) {
         phaseSwitched = true;
         setCharge(1);
+        if (!prefersReduced) {
+          setFlights(measureFlights());
+        }
         setPhase('splitting');
         onPhaseChangeRef.current('splitting');
       }
@@ -111,63 +246,93 @@ export function PreloaderMorph({
   const pct = Math.min(100, Math.round(charge * 100));
   const pctFormatted = String(pct).padStart(2, '0');
   const isSplitting = phase === 'splitting';
-  const shutterMove = reducedMode ? 0 : easeInOutQuart(splitP) * 104;
   const stageOpacity = reducedMode && isSplitting ? 1 - splitP : 1;
 
-  // Kinetic morph transforms during split phase
-  const morphEased = easeOutExpo(splitP);
-  const pnilStyle = isSplitting && !reducedMode
-    ? {
-        transform: `translate3d(${-morphEased * 58}px, ${morphEased * 10}px, 0) scale(${1 - morphEased * 0.08})`,
-        opacity: Math.max(0, 1 - splitP * 1.45),
-        filter: `blur(${splitP * 6}px)`,
+  // Shutter reveal animation per theme preloaderStyle
+  const shutterMove = reducedMode ? 0 : easeInOutCubic(Math.min(1, splitP * 1.18)) * 104;
+  const shutterStyle = (which: 'top' | 'bottom'): React.CSSProperties => {
+    if (reducedMode) return {};
+    switch (theme.preloaderStyle) {
+      case 'curtain-v':
+        return {
+          top: 0,
+          bottom: 0,
+          height: '100%',
+          width: '50.2%',
+          left: which === 'top' ? 0 : '50%',
+          right: 'auto',
+          transform: `translate3d(${which === 'top' ? -shutterMove : shutterMove}%, 0, 0)`,
+        };
+      case 'wipe-up':
+        return which === 'top'
+          ? { top: 0, height: '100%', transform: `translate3d(0, ${-shutterMove}%, 0)` }
+          : { opacity: 0, pointerEvents: 'none' };
+      case 'iris': {
+        const radius = Math.pow(splitP, 1.45) * 145;
+        return which === 'top'
+          ? {
+              top: 0,
+              height: '100%',
+              background: 'var(--preloader-bg)',
+              clipPath: `polygon(0 0, 100% 0, 100% 100%, 0 100%)`,
+              opacity: Math.max(0, 1 - splitP * 1.15),
+              transform: `scale(${1 + splitP * 0.08})`,
+              maskImage: `radial-gradient(circle at 50% 50%, transparent ${radius}%, black ${radius + 2.5}%)`,
+              WebkitMaskImage: `radial-gradient(circle at 50% 50%, transparent ${radius}%, black ${radius + 2.5}%)`,
+            }
+          : { opacity: 0, pointerEvents: 'none' };
       }
-    : undefined;
+      case 'glitch':
+        return {
+          transform:
+            which === 'top'
+              ? `translate3d(${splitP * 18}%, ${-shutterMove}%, 0)`
+              : `translate3d(${-splitP * 18}%, ${shutterMove}%, 0)`,
+          opacity: Math.max(0, 1 - splitP * 1.1),
+        };
+      case 'split-h':
+      default:
+        return {
+          transform: `translate3d(0, ${which === 'top' ? -shutterMove : shutterMove}%, 0)`,
+        };
+    }
+  };
 
-  const meStyle = isSplitting && !reducedMode
-    ? {
-        color: '#f29945',
-        transform: `translate3d(${-morphEased * 96}px, ${-morphEased * 62}px, 0) scale(${1 - morphEased * 0.24})`,
-        opacity: Math.max(0, 1 - Math.max(0, (splitP - 0.18) / 0.82)),
-        textShadow: '0 0 28px rgba(242, 153, 69, 0.65)',
-      }
-    : undefined;
-
-  const slitOpacity = isSplitting ? Math.max(0, 1 - splitP * 2.2) : 1;
-  const readoutOpacity = isSplitting ? Math.max(0, 1 - splitP * 3.0) : 1;
+  const slitOpacity = isSplitting ? Math.max(0, 1 - splitP * 2.6) : 1;
+  const readoutOpacity = isSplitting ? Math.max(0, 1 - splitP * 3.4) : 1;
   const revealClip = `inset(0 ${(1 - charge) * 100}% 0 0)`;
 
-  // Travelling Bayer halftone shimmer band sweeping cleanly across the wordmark
   const shimmerCenter = charge * 118 - 9;
   const shimmerMask = `linear-gradient(100deg, transparent ${shimmerCenter - 26}%, rgba(0,0,0,0.95) ${shimmerCenter - 4}%, rgba(0,0,0,1) ${shimmerCenter + 5}%, transparent ${shimmerCenter + 24}%)`;
 
   return (
     <div
-      className={`preloader-stage${isSplitting ? ' preloader-stage--splitting' : ''}`}
+      className={`preloader-stage preloader-stage--${theme.preloaderStyle}${
+        isSplitting ? ' preloader-stage--splitting' : ''
+      }`}
       style={{ opacity: stageOpacity }}
       role="status"
       aria-live="polite"
       aria-label={`Loading pnil.me ${pctFormatted} percent`}
     >
-      {/* Top Shutter — rises to uncover warm Solar Amber horizon */}
+      {/* Directional shutter curtain(s) matching the active theme */}
       <div
         className="preloader-shutter preloader-shutter--top"
-        style={{ transform: `translate3d(0, ${-shutterMove}%, 0)` }}
+        style={shutterStyle('top')}
         aria-hidden="true"
       >
         <span className="preloader-shutter-rim" />
       </div>
 
-      {/* Bottom Shutter — drops to uncover Cosmic Obsidian nebula */}
       <div
         className="preloader-shutter preloader-shutter--bottom"
-        style={{ transform: `translate3d(0, ${shutterMove}%, 0)` }}
+        style={shutterStyle('bottom')}
         aria-hidden="true"
       >
         <span className="preloader-shutter-rim" />
       </div>
 
-      {/* Exact 50% horizon slit charging left -> right */}
+      {/* Center horizon charge slit */}
       <div
         className="preloader-slit"
         style={{ opacity: slitOpacity }}
@@ -185,10 +350,16 @@ export function PreloaderMorph({
         )}
       </div>
 
-      {/* Center Wordmark with halftone Bayer shimmer sweep */}
-      <div className="preloader-center" aria-hidden="true">
-        <div className="preloader-wordmark-wrap">
-          <div className="preloader-word-base" style={{ opacity: isSplitting ? 0 : 1 }}>
+      {/* Center loading wordmark (hidden during split while flying clones take over!) */}
+      <div
+        className="preloader-center"
+        style={{
+          opacity: isSplitting && flights.length > 0 && !reducedMode ? 0 : isSplitting ? Math.max(0, 1 - splitP * 2.5) : 1,
+        }}
+        aria-hidden="true"
+      >
+        <div ref={fullWordRef} className="preloader-wordmark-wrap">
+          <div className="preloader-word-base">
             <span>pnil.me</span>
           </div>
 
@@ -196,12 +367,10 @@ export function PreloaderMorph({
             className="preloader-word-fill"
             style={{ clipPath: isSplitting ? 'none' : revealClip }}
           >
-            <span className="preloader-glyph-pnil" style={pnilStyle}>
+            <span ref={pnilRef} className="preloader-glyph-pnil">
               pnil
             </span>
-            <span className="preloader-glyph-me" style={meStyle}>
-              .me
-            </span>
+            <span className="preloader-glyph-me">.me</span>
           </div>
 
           {!isSplitting && !reducedMode && (
@@ -220,16 +389,93 @@ export function PreloaderMorph({
         </div>
       </div>
 
+      {/* Live SVG guide ribbons + flying clones morphing pnil.me -> me: Swapnil / sw@pnil.me / suwupnil */}
+      {isSplitting && !reducedMode && flights.length > 0 && (
+        <div className="preloader-morph-layer" aria-hidden="true">
+          <svg
+            className="preloader-morph-trails"
+            viewBox={`0 0 ${window.innerWidth} ${window.innerHeight}`}
+            preserveAspectRatio="none"
+          >
+            {flights.map((f) => {
+              const localRaw = (splitP - f.delay) / f.duration;
+              const local = Math.max(0, Math.min(1, localRaw));
+              const ctrlX = (f.startX + f.endX) * 0.5 + f.curveX;
+              const ctrlY = (f.startY + f.endY) * 0.5 + f.curveY;
+              const trailOpacity =
+                local <= 0 ? 0 : local < 0.7 ? Math.sin((local / 0.7) * Math.PI) * 0.55 : Math.max(0, (1 - local) * 1.4);
+              const d = `M ${f.startX} ${f.startY} Q ${ctrlX} ${ctrlY} ${f.endX} ${f.endY}`;
+              return (
+                <path
+                  key={`trail-${f.id}`}
+                  d={d}
+                  fill="none"
+                  stroke={f.strokeColor}
+                  strokeWidth={f.id === 'name' ? 2.2 : 1.5}
+                  strokeDasharray="6 6"
+                  strokeLinecap="round"
+                  opacity={trailOpacity}
+                />
+              );
+            })}
+          </svg>
+
+          {flights.map((f) => {
+            const localRaw = (splitP - f.delay) / f.duration;
+            const local = Math.max(0, Math.min(1, localRaw));
+            const e = easeInOutCubic(local);
+            const ctrlX = (f.startX + f.endX) * 0.5 + f.curveX;
+            const ctrlY = (f.startY + f.endY) * 0.5 + f.curveY;
+            const x = quadBezier(f.startX, ctrlX, f.endX, e);
+            const y = quadBezier(f.startY, ctrlY, f.endY, e);
+            const fs = f.startFontSize + (f.endFontSize - f.startFontSize) * e;
+            // Subtle crisp glow halo mid-flight, fading to zero at docking
+            const glowAlpha = Math.sin(e * Math.PI) * 0.65;
+            // Crossfade smoothly into exact underlying hero DOM text during final 8%
+            const cloneOpacity =
+              localRaw >= 1
+                ? 0
+                : localRaw > 0.9
+                ? 1 - (localRaw - 0.9) / 0.1
+                : 1;
+
+            return (
+              <span
+                key={`clone-${f.id}`}
+                className={`preloader-morph-clone preloader-morph-clone--${f.id}`}
+                style={{
+                  left: `${x}px`,
+                  top: `${y}px`,
+                  fontSize: `${fs}px`,
+                  fontFamily: f.endFontFamily,
+                  fontWeight: f.endFontWeight,
+                  letterSpacing: f.endLetterSpacing,
+                  color: e < 0.3 ? f.startColor : f.endColor,
+                  opacity: cloneOpacity,
+                  textShadow:
+                    glowAlpha > 0.05
+                      ? `0 0 ${Math.round(28 * glowAlpha)}px ${f.strokeColor}`
+                      : 'none',
+                  transform: `translate(-50%, -50%) scale(${1 + Math.sin(e * Math.PI) * 0.06})`,
+                }}
+              >
+                {f.text}
+              </span>
+            );
+          })}
+        </div>
+      )}
+
       {/* Tabular numeric charge readout */}
       <div className="preloader-readout" style={{ opacity: readoutOpacity }}>
-        <span className="preloader-readout-label">horizon</span>
+        <span className="preloader-readout-label">{theme.slug}</span>
         <span className="tabular">{pctFormatted}</span>
       </div>
 
       {/* Subtle status footer */}
       <div className="preloader-status" style={{ opacity: readoutOpacity }}>
         <span className="preloader-status-dot" aria-hidden="true" />
-        <span>{pct >= 100 ? 'ready' : 'splitting horizon'}</span>
+        <span>{pct >= 100 ? 'morphing pnil' : theme.preloaderLabel}</span>
       </div>
     </div>
   );

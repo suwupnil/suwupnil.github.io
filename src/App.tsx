@@ -1,16 +1,27 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { Check } from 'lucide-react';
-import { HorizonCanvas } from './components/HorizonCanvas';
+import { HeroArtwork } from './components/themes/HeroArtwork';
+import './components/themes/HeroArtwork.css';
 import { PreloaderMorph } from './components/PreloaderMorph';
 import { Header } from './components/Header';
+import { ThemeDock } from './components/ThemeDock';
 import { HeroSection } from './components/HeroSection';
 import { BloodRewrites } from './components/BloodRewrites';
 import { SelectedProjects } from './components/SelectedProjects';
 import { CreatorTimeline } from './components/CreatorTimeline';
 import { SocialsUwu } from './components/SocialsUwu';
 import { Footer } from './components/Footer';
+import {
+  THEME_MAP,
+  applyThemeToDocument,
+  getInitialTheme,
+  pickRandomTheme,
+  resolveThemeFromPath,
+  type ThemeConfig,
+  type ThemeId,
+} from './data/themes';
 import { soundEngine } from './utils/sound';
 
 type RendererBackend = 'webgpu' | 'webgl2' | 'canvas2d';
@@ -21,6 +32,8 @@ const EMAIL = 'sw@pnil.me';
 const JADU_SEQUENCE = 'bcfe';
 
 export default function App() {
+  const [activeTheme, setActiveTheme] = useState<ThemeConfig>(() => getInitialTheme().theme);
+  const [dockOpen, setDockOpen] = useState(false);
   const [introRunKey, setIntroRunKey] = useState(0);
   const [introPhase, setIntroPhase] = useState<'loading' | 'splitting' | 'done'>('loading');
   const [introProgress, setIntroProgress] = useState(0);
@@ -37,6 +50,30 @@ export default function App() {
   const keyBufferRef = useRef('');
   const sparkleIdRef = useRef(0);
 
+  // Apply CSS custom properties, color-scheme, title, theme-color, and dynamic fonts
+  useLayoutEffect(() => {
+    applyThemeToDocument(activeTheme);
+  }, [activeTheme]);
+
+  // Browser back/forward navigation across /<slug> directory routes
+  useEffect(() => {
+    const onPopState = () => {
+      const slug = resolveThemeFromPath(window.location.pathname);
+      if (slug) {
+        setActiveTheme(THEME_MAP[slug]);
+      } else {
+        setActiveTheme(pickRandomTheme());
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      lenisRef.current?.scrollTo(0, { immediate: true });
+      setIntroProgress(0);
+      setIntroPhase('loading');
+      setIntroRunKey((k) => k + 1);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const showToast = useCallback((message: string, tone: 'solar' | 'uwu' = 'solar') => {
     const id = Date.now();
     setToast({ id, message, tone });
@@ -46,28 +83,60 @@ export default function App() {
     }, 2400);
   }, []);
 
-  const spawnSparkles = useCallback((x: number, y: number, count = 7, colorOverride?: string) => {
-    const palette = ['#eb93ba', '#f8c47b', '#c95186', '#f4ece4'];
-    const batch: Sparkle[] = Array.from({ length: count }, (_, idx) => {
-      const angle = (Math.PI * 2 * idx) / count + (Math.random() - 0.5) * 0.5;
-      const dist = 36 + Math.random() * 68;
-      return {
-        id: ++sparkleIdRef.current,
-        x,
-        y,
-        dx: Math.cos(angle) * dist,
-        dy: Math.sin(angle) * dist - 14,
-        rot: (Math.random() - 0.5) * 140,
-        sz: 10 + Math.random() * 12,
-        color: colorOverride ?? palette[idx % palette.length],
-      };
-    });
-    setSparkles((prev) => [...prev.slice(-24), ...batch]);
-    window.setTimeout(() => {
-      const ids = new Set(batch.map((b) => b.id));
-      setSparkles((prev) => prev.filter((p) => !ids.has(p.id)));
-    }, 950);
-  }, []);
+  const spawnSparkles = useCallback(
+    (x: number, y: number, count = 7, colorOverride?: string) => {
+      const palette = [
+        activeTheme.vars['--orchid-soft'] || '#eb93ba',
+        activeTheme.vars['--solar-light'] || '#f8c47b',
+        activeTheme.vars['--solar'] || '#f29945',
+        activeTheme.vars['--ink-light'] || '#f4ece4',
+      ];
+      const batch: Sparkle[] = Array.from({ length: count }, (_, idx) => {
+        const angle = (Math.PI * 2 * idx) / count + (Math.random() - 0.5) * 0.5;
+        const dist = 36 + Math.random() * 68;
+        return {
+          id: ++sparkleIdRef.current,
+          x,
+          y,
+          dx: Math.cos(angle) * dist,
+          dy: Math.sin(angle) * dist - 14,
+          rot: (Math.random() - 0.5) * 140,
+          sz: 10 + Math.random() * 12,
+          color: colorOverride ?? palette[idx % palette.length],
+        };
+      });
+      setSparkles((prev) => [...prev.slice(-24), ...batch]);
+      window.setTimeout(() => {
+        const ids = new Set(batch.map((b) => b.id));
+        setSparkles((prev) => prev.filter((p) => !ids.has(p.id)));
+      }, 950);
+    },
+    [activeTheme]
+  );
+
+  const handleSelectTheme = useCallback(
+    (id: ThemeId) => {
+      const next = THEME_MAP[id];
+      if (!next) return;
+      if (window.location.pathname.replace(/\/+$/, '') !== `/${next.slug}`) {
+        window.history.pushState({ theme: next.slug }, '', `/${next.slug}`);
+      }
+      setActiveTheme(next);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      lenisRef.current?.scrollTo(0, { immediate: true });
+      setIntroProgress(0);
+      setIntroPhase('loading');
+      setIntroRunKey((k) => k + 1);
+      soundEngine.tick();
+      showToast(`${next.name} · /${next.slug}`, 'solar');
+    },
+    [showToast]
+  );
+
+  const handleShuffleTheme = useCallback(() => {
+    const next = pickRandomTheme(activeTheme.id);
+    handleSelectTheme(next.id);
+  }, [activeTheme.id, handleSelectTheme]);
 
   const handleCopyEmail = useCallback(() => {
     navigator.clipboard?.writeText(EMAIL).catch(() => {});
@@ -97,6 +166,7 @@ export default function App() {
   }, [showToast]);
 
   const handleReplayIntro = useCallback(() => {
+    setDockOpen(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
     lenisRef.current?.scrollTo(0, { immediate: true });
     setIntroProgress(0);
@@ -154,9 +224,9 @@ export default function App() {
     };
   }, []);
 
-  // Lock scroll during preloader
+  // Lock scroll during preloader + morph flight so FLIP coordinates stay exact
   useEffect(() => {
-    const locked = introPhase === 'loading';
+    const locked = introPhase !== 'done';
     document.body.style.overflow = locked ? 'hidden' : '';
     if (locked) {
       lenisRef.current?.stop();
@@ -201,8 +271,9 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="app-root" data-jadu={jaduMode ? 'on' : 'off'}>
-        <HorizonCanvas
+      <div className="app-root" data-theme={activeTheme.id} data-jadu={jaduMode ? 'on' : 'off'}>
+        <HeroArtwork
+          themeId={activeTheme.id}
           onBackendChange={setRendererBackend}
           flarePulse={flarePulse}
           introProgress={introProgress}
@@ -211,18 +282,34 @@ export default function App() {
 
         <Header
           visible={introPhase === 'done'}
+          activeTheme={activeTheme}
+          dockOpen={dockOpen}
           sfxEnabled={sfxEnabled}
+          onToggleDock={() => setDockOpen((o) => !o)}
           onToggleSfx={handleToggleSfx}
           onReplayIntro={handleReplayIntro}
           onCopyEmail={handleCopyEmail}
         />
 
+        <ThemeDock
+          open={dockOpen}
+          activeTheme={activeTheme}
+          onClose={() => setDockOpen(false)}
+          onSelectTheme={handleSelectTheme}
+          onShuffle={handleShuffleTheme}
+        />
+
         <main className="main-stage">
           <HeroSection
-            revealed={revealed}
+            theme={activeTheme}
+            introPhase={introPhase}
             copiedEmail={copiedEmail}
             onCopyEmail={handleCopyEmail}
             onFlare={triggerFlare}
+            onUwuClick={(x, y) => {
+              soundEngine.uwuPop();
+              spawnSparkles(x, y, 8);
+            }}
             rendererBackend={rendererBackend}
             jaduMode={jaduMode}
           />
@@ -240,15 +327,18 @@ export default function App() {
         </main>
 
         <Footer
+          activeTheme={activeTheme}
           rendererBackend={rendererBackend}
           onReplayIntro={handleReplayIntro}
           onCopyEmail={handleCopyEmail}
+          onSelectTheme={handleSelectTheme}
         />
 
         {introPhase !== 'done' && (
           <PreloaderMorph
-            key={introRunKey}
+            key={`${activeTheme.id}-${introRunKey}`}
             runKey={introRunKey}
+            theme={activeTheme}
             onPhaseChange={(phase) => {
               setIntroPhase(phase);
               if (phase === 'splitting') {

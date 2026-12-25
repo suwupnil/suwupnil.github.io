@@ -13,49 +13,62 @@
   pointer-events: none;
 }
 
-/* Split shutters mirroring the 50/50 Solar Amber / Cosmic Obsidian poster */
+/* Split shutters — fully theme-adaptive via CSS vars */
 .preloader-shutter {
   position: absolute;
   left: 0;
   right: 0;
-  height: 50%;
-  background: var(--bg-void);
+  height: 50.2%;
+  background: var(--preloader-bg);
   will-change: transform, opacity;
   z-index: 1;
 }
 
 .preloader-shutter--top {
   top: 0;
-  border-bottom: 1px solid rgba(242, 153, 69, 0.16);
+  border-bottom: 1px solid color-mix(in srgb, var(--preloader-accent) 26%, transparent);
 }
 
 .preloader-shutter--bottom {
   bottom: 0;
-  border-top: 1px solid rgba(201, 81, 134, 0.14);
+  border-top: 1px solid color-mix(in srgb, var(--preloader-accent-2) 22%, transparent);
 }
 
-/* Subtle dot-matrix atmosphere inside the preloader shutters */
+/* Subtle dot-matrix texture inside shutters */
 .preloader-shutter::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   opacity: 0.22;
-  background-image: radial-gradient(rgba(244, 236, 228, 0.14) 0.75px, transparent 0.75px);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--preloader-ink) 28%, transparent) 0.75px,
+    transparent 0.75px
+  );
   background-size: 16px 16px;
 }
 
 .preloader-shutter--top::after {
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.65) 100%);
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.65) 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.75) 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.75) 100%);
 }
 
 .preloader-shutter--bottom::after {
-  mask-image: linear-gradient(0deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.65) 100%);
-  -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.65) 100%);
+  mask-image: linear-gradient(0deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.75) 100%);
+  -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.75) 100%);
 }
 
-/* Glowing horizon rim edges revealed during split */
+.preloader-stage--curtain-v .preloader-shutter--top {
+  border-bottom: 0;
+  border-right: 1px solid color-mix(in srgb, var(--preloader-accent) 32%, transparent);
+}
+
+.preloader-stage--curtain-v .preloader-shutter--bottom {
+  border-top: 0;
+  border-left: 1px solid color-mix(in srgb, var(--preloader-accent-2) 32%, transparent);
+}
+
+/* Glowing edge rims during split */
 .preloader-shutter-rim {
   position: absolute;
   left: 0;
@@ -69,24 +82,24 @@
   bottom: -1px;
   background: linear-gradient(
     90deg,
-    rgba(242, 153, 69, 0.2) 0%,
-    var(--solar-light) 35%,
-    var(--solar) 65%,
-    rgba(242, 153, 69, 0.2) 100%
+    transparent 0%,
+    var(--preloader-accent) 42%,
+    var(--preloader-accent-2) 68%,
+    transparent 100%
   );
-  box-shadow: 0 0 28px 2px rgba(242, 153, 69, 0.55);
+  box-shadow: 0 0 24px 2px color-mix(in srgb, var(--preloader-accent) 55%, transparent);
 }
 
 .preloader-shutter--bottom .preloader-shutter-rim {
   top: -1px;
   background: linear-gradient(
     90deg,
-    rgba(201, 81, 134, 0.16) 0%,
-    var(--orchid-soft) 50%,
-    rgba(242, 153, 69, 0.35) 85%,
-    rgba(201, 81, 134, 0.16) 100%
+    transparent 0%,
+    var(--preloader-accent-2) 50%,
+    var(--preloader-accent) 82%,
+    transparent 100%
   );
-  box-shadow: 0 0 24px 2px rgba(201, 81, 134, 0.45);
+  box-shadow: 0 0 22px 2px color-mix(in srgb, var(--preloader-accent-2) 48%, transparent);
 }
 
 .preloader-stage--splitting .preloader-shutter-rim {
@@ -101,7 +114,7 @@
   right: 0;
   height: 1px;
   transform: translateY(-50%);
-  background: rgba(244, 236, 228, 0.08);
+  background: color-mix(in srgb, var(--preloader-ink) 14%, transparent);
   z-index: 4;
   pointer-events: none;
 }
@@ -112,24 +125,23 @@
   transform-origin: left center;
   background: linear-gradient(
     90deg,
-    rgba(242, 153, 69, 0.35) 0%,
-    var(--solar) 55%,
-    var(--solar-light) 92%,
-    #fff6e5 100%
+    color-mix(in srgb, var(--preloader-accent) 35%, transparent) 0%,
+    var(--preloader-accent) 60%,
+    var(--preloader-accent-2) 100%
   );
-  box-shadow: 0 0 14px rgba(242, 153, 69, 0.65);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--preloader-accent) 65%, transparent);
 }
 
 .preloader-slit-head {
   position: absolute;
   top: 50%;
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #fff6e5;
+  background: var(--preloader-ink);
   box-shadow:
-    0 0 12px 3px rgba(242, 153, 69, 0.9),
-    0 0 26px 8px rgba(201, 81, 134, 0.35);
+    0 0 12px 3px var(--preloader-accent),
+    0 0 24px 6px var(--preloader-accent-2);
   transform: translate(-50%, -50%);
 }
 
@@ -159,7 +171,7 @@
 
 .preloader-word-base {
   display: inline-flex;
-  color: rgba(244, 236, 228, 0.1);
+  color: color-mix(in srgb, var(--preloader-ink) 14%, transparent);
   pointer-events: none;
 }
 
@@ -174,18 +186,14 @@
 .preloader-glyph-pnil,
 .preloader-glyph-me {
   display: inline-block;
-  will-change: transform, opacity, filter;
+  color: var(--preloader-ink);
 }
 
 .preloader-glyph-pnil {
-  color: var(--ink-light);
+  position: relative;
 }
 
-.preloader-glyph-me {
-  color: var(--ink-light);
-}
-
-/* Live halftone Bayer dot-matrix shimmer sweeping across pnil.me */
+/* Travelling dot-matrix shimmer across pnil.me during loading */
 .preloader-word-halftone {
   position: absolute;
   inset: 0;
@@ -194,16 +202,39 @@
   pointer-events: none;
   color: transparent;
   background-image:
-    radial-gradient(circle, rgba(248, 196, 123, 0.96) 1.35px, transparent 1.6px),
-    radial-gradient(circle, rgba(235, 147, 186, 0.9) 1.2px, transparent 1.45px);
+    radial-gradient(circle, var(--preloader-accent) 1.35px, transparent 1.6px),
+    radial-gradient(circle, var(--preloader-accent-2) 1.2px, transparent 1.45px);
   background-size: 5px 5px, 5px 5px;
   background-position: 0 0, 2.5px 2.5px;
   -webkit-background-clip: text;
   background-clip: text;
-  mix-blend-mode: screen;
 }
 
-/* Horizon percentage readout */
+/* Live shared-element morph layer: glowing arc guide trails + flying pnil / pnil.me clones */
+.preloader-morph-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.preloader-morph-trails {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.preloader-morph-clone {
+  position: fixed;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: left, top, font-size, transform, opacity;
+  z-index: 14;
+}
+
+/* Percentage readout */
 .preloader-readout {
   position: absolute;
   top: calc(50% + 1.15rem);
@@ -213,7 +244,7 @@
   font-size: 0.78rem;
   font-weight: 500;
   letter-spacing: 0.14em;
-  color: var(--solar-light);
+  color: var(--preloader-accent);
   font-variant-numeric: tabular-nums;
   display: inline-flex;
   align-items: center;
@@ -248,8 +279,8 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--solar);
-  box-shadow: 0 0 10px rgba(242, 153, 69, 0.75);
+  background: var(--preloader-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--preloader-accent) 75%, transparent);
 }
 
 @media (max-width: 640px) {

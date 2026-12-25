@@ -1,5 +1,5 @@
 :root {
-  /* Core Split-Horizon Risograph Palette */
+  /* Core Theme Palette (default: Solar Horizon; overridden dynamically per theme) */
   --bg-void: #060307;
   --bg-surface: #0d070f;
   --bg-surface-hover: #160d19;
@@ -13,7 +13,7 @@
 
   --ink-light: #f4ece4;
   --ink-muted: #ab9aa8;
-  --ink-dim: #7c6b79;
+  --ink-dim: #82717f;
 
   --orchid: #c95186;
   --orchid-soft: #eb93ba;
@@ -33,10 +33,27 @@
   --hairline-strong: rgba(244, 236, 228, 0.28);
   --hairline-solar: rgba(9, 5, 8, 0.22);
 
+  /* Theme-adaptive section & chrome surfaces */
+  --band-blood: linear-gradient(180deg, rgba(6, 3, 7, 0.92) 0%, rgba(10, 4, 9, 0.97) 50%, rgba(6, 3, 7, 0.96) 100%);
+  --band-projects: rgba(6, 3, 7, 0.96);
+  --band-creator: linear-gradient(180deg, #090706 0%, #0c0907 52%, #070506 100%);
+  --band-creator-deck: #080605;
+  --band-socials: rgba(6, 3, 7, 0.96);
+  --header-hero-bg: linear-gradient(180deg, rgba(247, 193, 120, 0.54) 0%, rgba(242, 153, 69, 0.14) 100%);
+  --header-hero-border: rgba(9, 5, 8, 0.14);
+  --header-scrolled-bg: rgba(6, 3, 7, 0.82);
+
+  /* Preloader chrome */
+  --preloader-bg: #060307;
+  --preloader-ink: #f4ece4;
+  --preloader-accent: #f29945;
+  --preloader-accent-2: #eb93ba;
+
   /* Typography */
   --font-display: 'Unbounded', system-ui, -apple-system, sans-serif;
   --font-body: 'Golos Text', system-ui, -apple-system, sans-serif;
   --font-mono: 'Azeret Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
 
   /* Layout & Spacing */
   --container-max: 1320px;

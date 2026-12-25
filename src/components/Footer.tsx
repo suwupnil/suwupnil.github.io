@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Copy, RotateCcw } from 'lucide-react';
+import { THEMES, type ThemeConfig, type ThemeId } from '../data/themes';
 import './Footer.css';
 
 interface FooterProps {
+  activeTheme: ThemeConfig;
   rendererBackend: 'webgpu' | 'webgl2' | 'canvas2d';
   onReplayIntro: () => void;
   onCopyEmail: () => void;
+  onSelectTheme: (id: ThemeId) => void;
 }
 
 const BACKEND_DISPLAY: Record<FooterProps['rendererBackend'], string> = {
@@ -25,9 +28,11 @@ function formatIST(date: Date): string {
 }
 
 export function Footer({
+  activeTheme,
   rendererBackend,
   onReplayIntro,
   onCopyEmail,
+  onSelectTheme,
 }: FooterProps) {
   const [timeStr, setTimeStr] = useState<string>(() => formatIST(new Date()));
 
@@ -78,9 +83,27 @@ export function Footer({
           </div>
         </div>
 
+        <div className="site-footer__routes" aria-label="Theme directory routes">
+          {THEMES.map((t) => (
+            <a
+              key={t.id}
+              href={`/${t.slug}`}
+              className={`site-footer__route${
+                t.id === activeTheme.id ? ' site-footer__route--active' : ''
+              }`}
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectTheme(t.id);
+              }}
+            >
+              /{t.slug}
+            </a>
+          ))}
+        </div>
+
         <div className="site-footer__bottom">
           <span className="site-footer__credit">
-            Swapnil · suwupnil · built from scratch
+            Swapnil · suwupnil · built from scratch · {activeTheme.name}
           </span>
           <span className="site-footer__credit tabular">
             © {new Date().getFullYear()} pnil.me

@@ -48,7 +48,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(242, 153, 69, 0.35);
+  background: color-mix(in srgb, var(--solar) 42%, transparent);
   border-radius: 999px;
 }
 
@@ -58,7 +58,7 @@ body {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(242, 153, 69, 0.35) var(--bg-void);
+  scrollbar-color: color-mix(in srgb, var(--solar) 42%, transparent) var(--bg-void);
 }
 
 :focus-visible {
@@ -123,13 +123,13 @@ canvas {
   z-index: 2;
 }
 
-/* Fullscreen WebGPU/WebGL2 backdrop */
+/* Fullscreen WebGPU/WebGL2/theme backdrop */
 .horizon-canvas-layer {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, #1b0d14 0%, #060307 52%, #060307 100%);
+  background: var(--bg-void);
 }
 
 .horizon-canvas-layer canvas {
@@ -138,35 +138,16 @@ canvas {
   display: block;
 }
 
-/* Subtle halftone text utility for poster echo */
-.halftone-word {
-  color: transparent;
-  -webkit-text-stroke: 0px transparent;
-  background-image:
-    radial-gradient(circle, rgba(229, 130, 174, 0.95) 1.45px, transparent 1.7px),
-    radial-gradient(circle, rgba(201, 81, 134, 0.88) 1.3px, transparent 1.6px);
-  background-size: 5px 5px, 5px 5px;
-  background-position: 0 0, 2.5px 2.5px;
-  -webkit-background-clip: text;
-  background-clip: text;
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 56%, rgba(0, 0, 0, 0.12) 100%);
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 56%, rgba(0, 0, 0, 0.12) 100%);
-}
-
 /* Band transitions for content below hero */
 .content-band {
   position: relative;
   padding-block: var(--section-space);
-  background: linear-gradient(
-    180deg,
-    rgba(6, 3, 7, 0.88) 0%,
-    rgba(6, 3, 7, 0.94) 100%
-  );
+  background: var(--band-projects);
   border-top: 1px solid var(--hairline);
 }
 
 .content-band--void {
-  background: rgba(6, 3, 7, 0.96);
+  background: var(--band-socials);
 }
 
 .band-heading {
@@ -220,6 +201,32 @@ canvas {
 .copy-toast--uwu {
   background: var(--orchid-soft);
   color: var(--ink-solar);
+}
+
+/* Subtle halftone text utility for poster echo */
+.halftone-word {
+  color: transparent;
+  -webkit-text-stroke: 0px transparent;
+  background-image:
+    radial-gradient(circle, rgba(229, 130, 174, 0.95) 1.45px, transparent 1.7px),
+    radial-gradient(circle, rgba(201, 81, 134, 0.88) 1.3px, transparent 1.6px);
+  background-size: 5px 5px, 5px 5px;
+  background-position: 0 0, 2.5px 2.5px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 56%, rgba(0, 0, 0, 0.12) 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 56%, rgba(0, 0, 0, 0.12) 100%);
+}
+
+/* Light-mode toast contrast safeguard (for Ink Smudge theme) */
+html[data-theme-mode='light'] .copy-toast {
+  background: var(--ink-light);
+  color: var(--bg-void);
+}
+
+html[data-theme-mode='light'] .copy-toast--uwu {
+  background: var(--orchid);
+  color: #fff;
 }
 
 /* Sparkle burst layer for uwu / Call-Jadu easter egg */

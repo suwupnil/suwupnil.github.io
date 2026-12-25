@@ -45,7 +45,30 @@
   transform: scale(0.96);
 }
 
+.socials-heading-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.socials-lineage {
+  color: var(--ink-dim);
+  letter-spacing: 0.1em;
+}
+
+.socials-lineage strong {
+  color: var(--solar-light);
+  font-weight: 600;
+}
+
+.socials-lineage em {
+  color: var(--orchid-soft);
+  font-style: normal;
+  font-weight: 600;
+}
+
 .socials-heading-uwu {
+  position: relative;
   display: inline-block;
   color: var(--orchid-soft);
   transform-origin: center bottom;
@@ -53,6 +76,34 @@
     color 220ms ease,
     transform 360ms var(--ease-spring),
     text-shadow 260ms ease;
+}
+
+.socials-heading-blush {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 0.08em;
+  height: 0.18em;
+  border-radius: 999px;
+  background: radial-gradient(circle at 15% 50%, color-mix(in srgb, var(--orchid-soft) 70%, transparent) 0%, transparent 40%),
+    radial-gradient(circle at 85% 50%, color-mix(in srgb, var(--orchid-soft) 70%, transparent) 0%, transparent 40%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+
+.socials-heading-pnil {
+  display: inline-block;
+  transition: color 220ms ease;
+}
+
+.socials-handle-trigger:hover .socials-heading-blush,
+.socials-handle-trigger--pop .socials-heading-blush {
+  opacity: 1;
+}
+
+.socials-handle-trigger:hover .socials-heading-pnil {
+  color: var(--solar-light);
 }
 
 .socials-handle-trigger:hover .socials-heading-uwu,
@@ -120,7 +171,7 @@
 
 .socials-item:hover,
 .socials-item:focus-within {
-  border-bottom-color: rgba(235, 147, 186, 0.45);
+  border-bottom-color: color-mix(in srgb, var(--orchid-soft) 48%, transparent);
 }
 
 .socials-row {
@@ -142,8 +193,8 @@
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(235, 147, 186, 0.08) 0%,
-    rgba(201, 81, 134, 0.03) 45%,
+    color-mix(in srgb, var(--orchid-soft) 10%, transparent) 0%,
+    color-mix(in srgb, var(--orchid) 4%, transparent) 45%,
     transparent 100%
   );
   opacity: 0;
@@ -251,34 +302,97 @@
   color: var(--ink-light);
 }
 
+.socials-handle-morphed {
+  display: inline-flex;
+  align-items: baseline;
+}
+
 .socials-uwu-seg {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  transform-origin: center bottom;
+  transition: color 200ms ease;
+}
+
+.socials-uwu-char {
   display: inline-block;
   transform-origin: center bottom;
-  transition:
-    color 200ms ease,
-    transform 340ms var(--ease-spring);
+}
+
+.socials-uwu-blush {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: -1px;
+  height: 4px;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 18% 50%, color-mix(in srgb, var(--orchid-soft) 80%, transparent) 0%, transparent 55%),
+    radial-gradient(circle at 82% 50%, color-mix(in srgb, var(--orchid-soft) 80%, transparent) 0%, transparent 55%);
+  transition: opacity 200ms ease;
+  pointer-events: none;
+}
+
+.socials-pnil-seg {
+  transition: color 220ms ease, text-shadow 220ms ease;
 }
 
 .socials-row:hover .socials-uwu-seg,
 .socials-row:focus-visible .socials-uwu-seg {
   color: var(--orchid-soft);
-  font-weight: 600;
-  transform: scaleX(1.12) scaleY(0.86) translateY(-1px);
-  animation: uwuBounce 460ms var(--ease-spring);
+  font-weight: 700;
 }
 
-@keyframes uwuBounce {
-  0% {
+.socials-row:hover .socials-uwu-blush,
+.socials-row:focus-visible .socials-uwu-blush {
+  opacity: 1;
+}
+
+.socials-row:hover .socials-pnil-seg,
+.socials-row:focus-visible .socials-pnil-seg {
+  color: var(--solar-light);
+}
+
+.socials-row:hover .socials-uwu-char--u1,
+.socials-row:focus-visible .socials-uwu-char--u1 {
+  animation: uwuHop 520ms var(--ease-spring);
+}
+
+.socials-row:hover .socials-uwu-char--w,
+.socials-row:focus-visible .socials-uwu-char--w {
+  animation: uwuWiggle 580ms var(--ease-spring) 60ms;
+}
+
+.socials-row:hover .socials-uwu-char--u2,
+.socials-row:focus-visible .socials-uwu-char--u2 {
+  animation: uwuHop 520ms var(--ease-spring) 120ms;
+}
+
+@keyframes uwuHop {
+  0%, 100% {
     transform: scale(1, 1) translateY(0);
   }
-  38% {
+  35% {
     transform: scale(1.16, 0.82) translateY(1px);
   }
-  70% {
-    transform: scale(0.96, 1.08) translateY(-2px);
+  68% {
+    transform: scale(0.92, 1.14) translateY(-4px);
   }
-  100% {
-    transform: scale(1.12, 0.86) translateY(-1px);
+}
+
+@keyframes uwuWiggle {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    transform: rotate(-10deg) translateY(-2px) scale(1.12, 0.88);
+  }
+  58% {
+    transform: rotate(9deg) translateY(-3px) scale(1.08, 0.92);
+  }
+  82% {
+    transform: rotate(-3deg);
   }
 }
 

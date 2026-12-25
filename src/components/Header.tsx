@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
-import { RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { Palette, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import type { ThemeConfig } from '../data/themes';
 import './Header.css';
 
 interface HeaderProps {
   visible: boolean;
+  activeTheme: ThemeConfig;
+  dockOpen: boolean;
   sfxEnabled: boolean;
+  onToggleDock: () => void;
   onToggleSfx: () => void;
   onReplayIntro: () => void;
   onCopyEmail: () => void;
@@ -12,15 +16,18 @@ interface HeaderProps {
 
 export function Header({
   visible,
+  activeTheme,
+  dockOpen,
   sfxEnabled,
+  onToggleDock,
   onToggleSfx,
   onReplayIntro,
 }: HeaderProps) {
-  const [isDarkZone, setIsDarkZone] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
     const updateContrast = () => {
-      setIsDarkZone(window.scrollY > window.innerHeight * 0.42);
+      setIsScrolled(window.scrollY > window.innerHeight * 0.42);
     };
     updateContrast();
     window.addEventListener('scroll', updateContrast, { passive: true });
@@ -36,10 +43,15 @@ export function Header({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const heroInkClass =
+    activeTheme.headerOverHero === 'dark-ink'
+      ? 'site-header--hero-dark-ink'
+      : 'site-header--hero-light-ink';
+
   return (
     <header
       className={`site-header${visible ? ' site-header--visible' : ''} ${
-        isDarkZone ? 'site-header--dark' : 'site-header--solar'
+        isScrolled ? 'site-header--scrolled' : heroInkClass
       }`}
       aria-label="Primary navigation"
     >
@@ -50,26 +62,16 @@ export function Header({
           className="site-header__brand"
           aria-label="pnil.me — scroll to top"
         >
-          <svg
-            className="site-header__emblem"
-            viewBox="0 0 64 64"
-            fill="none"
-            aria-hidden="true"
-          >
-            <rect width="64" height="32" fill="#F29945" />
-            <rect y="32" width="64" height="32" fill="#060307" />
-            <circle cx="32" cy="32" r="14" fill="#090508" />
-            <path d="M18 32a14 14 0 0 0 28 0H18Z" fill="#C95186" />
-            <ellipse
-              cx="32"
-              cy="32"
-              rx="25"
-              ry="6"
-              transform="rotate(-14 32 32)"
-              stroke="#F4ECE4"
-              strokeWidth="2.8"
+          <span className="site-header__emblem" aria-hidden="true">
+            <span
+              className="site-header__emblem-half"
+              style={{ backgroundColor: activeTheme.swatches[0] }}
             />
-          </svg>
+            <span
+              className="site-header__emblem-half"
+              style={{ backgroundColor: activeTheme.swatches[1] }}
+            />
+          </span>
           <span className="site-header__brand-text">pnil.me</span>
         </a>
 
@@ -87,10 +89,25 @@ export function Header({
           <div className="site-header__actions">
             <button
               type="button"
+              data-theme-toggle
+              className={`site-header__theme-btn${
+                dockOpen ? ' site-header__theme-btn--open' : ''
+              }`}
+              onClick={onToggleDock}
+              aria-expanded={dockOpen}
+              aria-label={`Themes menu (current: ${activeTheme.name})`}
+              title="Switch front-page style (10 themes)"
+            >
+              <Palette size={13} strokeWidth={2.1} aria-hidden="true" />
+              <span className="site-header__theme-label">{activeTheme.slug}</span>
+            </button>
+
+            <button
+              type="button"
               className="site-header__icon-btn"
               onClick={onReplayIntro}
-              aria-label="Replay intro"
-              title="Replay intro"
+              aria-label="Replay pnil.me morph intro"
+              title="Replay pnil.me morph intro"
             >
               <RotateCcw size={14} strokeWidth={2.1} aria-hidden="true" />
             </button>

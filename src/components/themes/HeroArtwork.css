@@ -1,0 +1,209 @@
+.theme-bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Hardware-accelerated soft blur for molten ink plume (zero CPU readback!) */
+.theme-bg-canvas--soft {
+  filter: blur(22px) saturate(1.12);
+  transform: scale(1.06);
+}
+
+/* Hardware-accelerated soft glow blur for VHS fire smear */
+.theme-bg-canvas--flare {
+  filter: blur(10px) saturate(1.18);
+  transform: scale(1.03);
+}
+
+.theme-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* ── SPECIMEN ── */
+.theme-art--specimen {
+  background: radial-gradient(circle at 55% 65%, #2b0c18 0%, #0d0508 48%, #070406 100%);
+}
+
+.specimen-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(194, 82, 107, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(194, 82, 107, 0.2) 1px, transparent 1px);
+  background-size: 84px 84px;
+  mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.25) 100%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.25) 100%);
+}
+
+.specimen-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.34;
+  background-image: radial-gradient(rgba(232, 146, 168, 0.36) 0.9px, transparent 0.9px);
+  background-size: 11px 11px;
+  pointer-events: none;
+}
+
+.specimen-checker {
+  position: absolute;
+  top: clamp(4.5rem, 11vh, 6.2rem);
+  right: clamp(1.5rem, 6vw, 5.5rem);
+  width: 140px;
+  height: 36px;
+  opacity: 0.65;
+  background-image:
+    linear-gradient(45deg, #c2526b 25%, transparent 25%),
+    linear-gradient(-45deg, #c2526b 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #c2526b 75%),
+    linear-gradient(-45deg, transparent 75%, #c2526b 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+}
+
+.specimen-beetle-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.92;
+}
+
+/* ── REQUIEM ── */
+.theme-art--requiem {
+  background: #131415;
+}
+
+.requiem-frame {
+  position: absolute;
+  inset: 0;
+}
+
+.requiem-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ── ECLIPSE ── */
+.theme-art--eclipse {
+  background: #160607;
+}
+
+.eclipse-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ── CYANOTYPE ── */
+.theme-art--cyanotype {
+  background: #111417;
+}
+
+.cyanotype-cross-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 36%;
+  width: min(30vw, 310px);
+  background: linear-gradient(180deg, #3c657e 0%, #7aaec9 35%, #223b4d 72%, #5e8da8 100%);
+  overflow: hidden;
+  filter: contrast(1.18);
+}
+
+.cyanotype-cross-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 32%;
+  height: min(32vh, 270px);
+  background: linear-gradient(90deg, #1b3140 0%, #6ea1bd 28%, #a6cfe3 52%, #2b4c63 78%, #162834 100%);
+  overflow: hidden;
+  filter: contrast(1.18);
+}
+
+.cyanotype-halftone {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, rgba(9, 14, 18, 0.45) 1.35px, transparent 1.5px),
+    radial-gradient(circle, rgba(226, 244, 255, 0.25) 0.9px, transparent 1.2px);
+  background-size: 4px 4px, 7px 7px;
+  background-position: 0 0, 2px 3px;
+  mix-blend-mode: multiply;
+}
+
+.cyanotype-cloud {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(22px);
+}
+
+.cyanotype-cloud--1 {
+  width: 220px;
+  height: 160px;
+  top: 12%;
+  left: -40px;
+  background: rgba(16, 28, 38, 0.65);
+}
+
+.cyanotype-cloud--2 {
+  width: 260px;
+  height: 200px;
+  bottom: 8%;
+  right: -60px;
+  background: rgba(12, 22, 30, 0.72);
+}
+
+.cyanotype-cloud--3 {
+  width: 340px;
+  height: 190px;
+  top: 20%;
+  left: 42%;
+  background: rgba(15, 29, 39, 0.68);
+}
+
+.cyanotype-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+  background-image: radial-gradient(rgba(232, 244, 252, 0.4) 0.7px, transparent 0.7px);
+  background-size: 9px 9px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cyanotype-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(17, 20, 23, 0.08) 0%, rgba(9, 11, 13, 0.78) 100%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+@media (max-width: 720px) {
+  .specimen-checker {
+    width: 96px;
+    height: 24px;
+    top: 4.5rem;
+    right: 1rem;
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+
+  .cyanotype-cross-v {
+    left: 28%;
+    width: 44vw;
+  }
+
+  .cyanotype-cross-h {
+    top: 34%;
+    height: 28vh;
+  }
+}

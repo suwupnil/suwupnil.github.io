@@ -2,7 +2,7 @@
   position: relative;
   z-index: 2;
   background: var(--bg-deep);
-  border-top: 1px solid rgba(242, 153, 69, 0.3);
+  border-top: 1px solid color-mix(in srgb, var(--solar) 34%, transparent);
   padding-top: clamp(3rem, 6vw, 4.75rem);
   padding-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
 }
@@ -27,7 +27,7 @@
   font-size: clamp(1.35rem, 2.5vw, 2.05rem);
   letter-spacing: -0.035em;
   line-height: 1;
-  color: rgba(244, 236, 228, 0.9);
+  color: var(--ink-light);
 }
 
 .site-footer__email {
@@ -124,6 +124,35 @@
   border-radius: 50%;
   background: var(--solar);
   opacity: 0.85;
+}
+
+.site-footer__routes {
+  margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.65rem;
+}
+
+.site-footer__route {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  color: var(--ink-dim);
+  padding: 0.24rem 0.56rem;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+
+.site-footer__route:hover {
+  color: var(--ink-light);
+  border-color: var(--hairline-strong);
+}
+
+.site-footer__route--active {
+  color: var(--ink-solar);
+  background: var(--solar);
+  border-color: var(--solar);
 }
 
 .site-footer__bottom {

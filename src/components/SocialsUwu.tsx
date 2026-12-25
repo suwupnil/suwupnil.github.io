@@ -19,18 +19,35 @@ interface SocialItem {
   icon: ReactNode;
 }
 
+const UWU_FACES = ['uwu', '>w<', '^w^', 'owo'] as const;
+
 function UwuHandle({ text }: { text: string }) {
-  const idx = text.toLowerCase().indexOf('uwu');
-  if (idx === -1) return <>{text}</>;
-  const before = text.slice(0, idx);
-  const uwu = text.slice(idx, idx + 3);
-  const after = text.slice(idx + 3);
+  const lower = text.toLowerCase();
+  const uwuIdx = lower.indexOf('uwu');
+  if (uwuIdx === -1) return <>{text}</>;
+
+  const before = text.slice(0, uwuIdx);
+  const uwu = text.slice(uwuIdx, uwuIdx + 3);
+  const after = text.slice(uwuIdx + 3);
+
+  const pnilIdx = after.toLowerCase().indexOf('pnil');
+  const pnilPart = pnilIdx !== -1 ? after.slice(pnilIdx, pnilIdx + 4) : '';
+  const tail = pnilIdx !== -1 ? after.slice(pnilIdx + 4) : after;
+  const between = pnilIdx !== -1 ? after.slice(0, pnilIdx) : '';
+
   return (
-    <>
-      {before}
-      <span className="socials-uwu-seg">{uwu}</span>
-      {after}
-    </>
+    <span className="socials-handle-morphed">
+      <span>{before}</span>
+      <span className="socials-uwu-seg">
+        <span className="socials-uwu-char socials-uwu-char--u1">{uwu[0]}</span>
+        <span className="socials-uwu-char socials-uwu-char--w">{uwu[1]}</span>
+        <span className="socials-uwu-char socials-uwu-char--u2">{uwu[2]}</span>
+        <span className="socials-uwu-blush" aria-hidden="true" />
+      </span>
+      {between}
+      {pnilPart && <span className="socials-pnil-seg">{pnilPart}</span>}
+      {tail}
+    </span>
   );
 }
 
@@ -172,9 +189,11 @@ export function SocialsUwu({
 }: SocialsUwuProps) {
   const [discordCopied, setDiscordCopied] = useState(false);
   const [headingPopped, setHeadingPopped] = useState(false);
+  const [faceIdx, setFaceIdx] = useState(0);
 
   const handleHeadingClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     setHeadingPopped(true);
+    setFaceIdx((prev) => (prev + 1) % UWU_FACES.length);
     onSparkle?.(e.clientX, e.clientY);
     onCopyHandle('suwupnil', 'handle');
     window.setTimeout(() => setHeadingPopped(false), 620);
@@ -195,41 +214,49 @@ export function SocialsUwu({
     >
       <div className="shell">
         <div className="socials-header">
-          <h2 id="socials-heading" className="socials-heading">
-            <span>Find me as</span>
-            <button
-              type="button"
-              className={`socials-handle-trigger${
-                headingPopped ? ' socials-handle-trigger--pop' : ''
-              }`}
-              onClick={handleHeadingClick}
-              onMouseEnter={() => onHoverTick?.()}
-              aria-label="Copy handle suwupnil"
-              title="Click to copy suwupnil"
-            >
-              <svg
-                className="socials-heading-ears"
-                viewBox="0 0 40 18"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+          <div className="socials-heading-block">
+            <span className="socials-lineage mono-meta">
+              from <strong>pnil</strong>.me → s<em>uwu</em><strong>pnil</strong>
+            </span>
+            <h2 id="socials-heading" className="socials-heading">
+              <span>Find me as</span>
+              <button
+                type="button"
+                className={`socials-handle-trigger${
+                  headingPopped ? ' socials-handle-trigger--pop' : ''
+                }`}
+                onClick={handleHeadingClick}
+                onMouseEnter={() => onHoverTick?.()}
+                aria-label="Copy handle suwupnil"
+                title="Click to copy suwupnil & wink"
               >
-                <path d="M4 16L10 3l7 10M36 16L30 3l-7 10" />
-              </svg>
-              <span>s</span>
-              <span className="socials-heading-uwu">uwu</span>
-              <span>pnil</span>
-            </button>
-          </h2>
+                <svg
+                  className="socials-heading-ears"
+                  viewBox="0 0 40 18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 16L10 3l7 10M36 16L30 3l-7 10" />
+                </svg>
+                <span>s</span>
+                <span className="socials-heading-uwu">
+                  {UWU_FACES[faceIdx]}
+                  <span className="socials-heading-blush" aria-hidden="true" />
+                </span>
+                <span className="socials-heading-pnil">pnil</span>
+              </button>
+            </h2>
+          </div>
 
           <p className="socials-note">
             One handle everywhere.
             <br />
-            <span className="socials-hint-hover">Hover softly.</span>
-            <span className="socials-hint-touch">Tap softly.</span>
+            <span className="socials-hint-hover">Hover softly (or click the uwu).</span>
+            <span className="socials-hint-touch">Tap softly (try tapping uwu).</span>
           </p>
         </div>
 
@@ -300,6 +327,7 @@ export function SocialsUwu({
                   rel="noopener noreferrer"
                   className="socials-row"
                   onMouseEnter={() => onHoverTick?.()}
+                  onClick={(e) => onSparkle?.(e.clientX, e.clientY)}
                 >
                   <span className="socials-platform">
                     <span className="socials-icon-box">
